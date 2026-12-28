@@ -15,7 +15,7 @@ export default function SubstrateCard({ pillar, detailed = false }: SubstrateCar
       style={{ '--card-accent': pillar.accentToken } as CSSProperties}
     >
       <div className="space-y-3">
-        <p className="mono-kicker" style={{ color: pillar.accentToken }}>
+        <p className="mono-kicker" style={{ color: pillar.accentTextToken }}>
           {detailed ? pillar.role : pillar.shortRole}
         </p>
         <h3 className={detailed ? 'text-2xl font-bold text-[var(--text-primary)]' : 'text-xl font-bold text-[var(--text-primary)]'}>

@@ -8,6 +8,7 @@ export interface SubstratePillar {
   shortDescription: string;
   longDescription: string;
   accentToken: string;
+  accentTextToken: string;
   status: LifecycleStatus;
   capabilities: string[];
 }
@@ -52,6 +53,7 @@ export const substratePillars: SubstratePillar[] = [
     longDescription:
       '56+ certified offline specialist models across 26 categories, Layer-27 composites, and Stage-2+ Indic specialists — paired with a 5-zone MemKernel memory substrate running natively on Metal and ARM64 NEON.',
     accentToken: 'var(--accent-prism-violet)',
+    accentTextToken: 'var(--accent-prism-violet-text)',
     status: 'Active Development',
     capabilities: ['56+ Offline Specialists', '5-Zone MemKernel', 'Pure-Rust Metal + NEON'],
   },
@@ -65,6 +67,7 @@ export const substratePillars: SubstratePillar[] = [
     longDescription:
       'Standalone Rust AI assistant and clean-room Rust Firecrawl engine. Sole producer of the compiled libava_mobile_ffi library delivering unified local offline and cloud AI across every Team 1 product.',
     accentToken: 'var(--brand-ava)',
+    accentTextToken: 'var(--brand-ava-text)',
     status: 'Active Development',
     capabilities: ['Standalone Rust AI', 'Firecrawl Rust Port', 'libava_mobile_ffi'],
   },
@@ -78,6 +81,7 @@ export const substratePillars: SubstratePillar[] = [
     longDescription:
       'Offline-first autonomous operating system integrating Ava, Ava Core, MemKernel, and air-gap-gated Firecrawl deeply beneath all layers while preserving strict rescue-plane isolation (zero AI crates in omega-sysd, A/B NVMe 0xf416, and 180s rollback armor).',
     accentToken: 'var(--brand-omega)',
+    accentTextToken: 'var(--brand-omega-text)',
     status: 'Active Development',
     capabilities: ['Zero-Internet Core', 'Rescue-Plane Isolated', 'A/B Rollback Armor'],
   },
@@ -91,6 +95,7 @@ export const substratePillars: SubstratePillar[] = [
     longDescription:
       'Shared multi-device UI and platform runtime (InnvtSpatialShell and AI abstractions) engineered once for Desktop, Mobile, Tablet, Foldables, Wearables, Spatial/XR, and Web with Dark and Light Spatial Glassmorphism ergonomics.',
     accentToken: 'var(--accent-corporate-platinum)',
+    accentTextToken: 'var(--accent-corporate-platinum)',
     status: 'Active Development',
     capabilities: ['Write Once Multi-Device', 'Dark + Light Glass', 'AI Abstractions'],
   },

@@ -19,7 +19,7 @@ export default function ErrorPage({
     <main id="main-content" tabIndex={-1} className="page-shell">
       <div className="innvt-container py-24 md:py-32">
         <div className="glass-panel glass-panel--strong mx-auto max-w-2xl p-8 md:p-12 space-y-5">
-          <p className="mono-kicker text-[var(--accent-prism-violet)]">
+          <p className="mono-kicker text-[var(--accent-prism-violet-text)]">
             Runtime Recovery · Innvt
           </p>
           <h1 className="section-heading">Something interrupted the journey.</h1>

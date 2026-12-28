@@ -21,19 +21,15 @@ function getClientTheme(): ThemeMode {
   const attr = document.documentElement.dataset.theme;
   if (attr === 'light' || attr === 'dark') return attr;
   const stored = readLocalValue(THEME_STORAGE_KEY);
-  if (stored === 'light' || stored === 'dark') return stored;
-  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  return stored === 'light' ? 'light' : 'dark';
 }
 
 function subscribeTheme(callback: () => void) {
-  const media = window.matchMedia('(prefers-color-scheme: light)');
   window.addEventListener(THEME_EVENT, callback);
   window.addEventListener('storage', callback);
-  media.addEventListener('change', callback);
   return () => {
     window.removeEventListener(THEME_EVENT, callback);
     window.removeEventListener('storage', callback);
-    media.removeEventListener('change', callback);
   };
 }
 

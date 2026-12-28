@@ -49,7 +49,7 @@ export default function TechnologyPage() {
         >
           <h2
             id="architecture-flow-heading"
-            className="mono-kicker text-[var(--accent-prism-violet)]"
+            className="mono-kicker text-[var(--accent-prism-violet-text)]"
           >
             Substrate-to-Ecosystem Data &amp; Runtime Flow
           </h2>

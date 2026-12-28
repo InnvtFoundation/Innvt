@@ -10,7 +10,7 @@ export default function PartnerSpotlight() {
       className="glass-card gap-4 p-6 md:p-8"
       style={{ '--card-accent': godhaConnectPartner.brandToken } as CSSProperties}
     >
-      <p className="mono-kicker" style={{ color: godhaConnectPartner.brandToken }}>
+      <p className="mono-kicker" style={{ color: godhaConnectPartner.brandTextToken }}>
         {godhaConnectPartner.ecosystem} · {godhaConnectPartner.badge}
       </p>
       <h2

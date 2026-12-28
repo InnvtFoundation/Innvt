@@ -83,7 +83,7 @@ export default function VisionPage() {
         </section>
 
         <section className="glass-subpanel p-6 md:p-7 space-y-3">
-          <h2 className="mono-kicker text-[var(--accent-prism-violet)]">
+          <h2 className="mono-kicker text-[var(--accent-prism-violet-text)]">
             Long-Range R&amp;D &amp; Early Explorations (Historical Continuity)
           </h2>
           <p className="text-sm leading-7 text-[var(--text-secondary)]">

@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas } from '@react-three/fiber';
-import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
@@ -65,6 +65,7 @@ export default function Scene() {
   const { use2DFallback, isLoading, qualitySettings, gpuTier } = useGPUDetection();
   const reducedMotion = useReducedMotion();
   const [contextLost, setContextLost] = useState(false);
+  const handleContextLoss = useCallback(() => setContextLost(true), []);
   const pageVisible = useSyncExternalStore(subscribeVisibility, () => !document.hidden, () => true);
 
   if (reducedMotion) {
@@ -101,11 +102,21 @@ export default function Scene() {
         }}
         dpr={[1, maxDpr]}
         performance={{ min: 0.5 }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener(
+            'webglcontextlost',
+            (event) => {
+              event.preventDefault();
+              handleContextLoss();
+            },
+            { once: true },
+          );
+        }}
       >
         <Suspense fallback={null}>
           {/* Performance monitoring */}
           <PerformanceMonitor autoAdjust={gpuTier?.gpu !== 'qa-webgl'} />
-          <ContextLossGuard onLoss={() => setContextLost(true)} />
+          <ContextLossGuard onLoss={handleContextLoss} />
 
           {/* Minimal lighting for black background aesthetic */}
           <ambientLight intensity={0.2} />

@@ -76,7 +76,7 @@ export default function PhasePage({ phase }: PhasePageProps) {
         {phase.longRangeExplorations && phase.longRangeExplorations.length > 0 && (
           <section className="space-y-6" aria-labelledby="explorations-heading">
             <div className="space-y-2">
-              <p className="mono-kicker text-[var(--accent-prism-violet)]">
+              <p className="mono-kicker text-[var(--accent-prism-violet-text)]">
                 Long-Range R&amp;D &amp; Early Explorations
               </p>
               <h2 id="explorations-heading" className="section-heading">

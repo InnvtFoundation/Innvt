@@ -51,8 +51,10 @@ export default withSentryConfig(nextConfig, {
     deleteSourcemapsAfterUpload: true,
   },
   webpack: {
+    // Disabled intentionally: React Three Fiber interprets hyphenated data-sentry-*
+    // JSX attributes as nested Three.js object properties, crashing WebGL Canvas mounts.
     reactComponentAnnotation: {
-      enabled: true,
+      enabled: false,
     },
   },
 });

@@ -51,7 +51,30 @@ export function ScaleJourneyManager({
     gl.domElement.dataset.qualityTier = String(qualitySettings.tier);
     gl.domElement.dataset.quantumParticles = String(qualitySettings.particleCount.quantum);
     gl.domElement.dataset.galacticParticles = String(qualitySettings.particleCount.galactic);
-    if (!enableTransitions) return;
+
+    const syncActiveScenes = () => {
+      quantumVisible.current = quantumMorphRef.current < 1;
+      atomicVisible.current = atomicTransRef.current > 0 && atomicNextRef.current < 1;
+      molecularVisible.current = molecularTransRef.current > 0 && molecularNextRef.current < 1;
+      solarVisible.current = solarTransRef.current > 0 && solarNextRef.current < 1;
+      galacticVisible.current = galacticTransRef.current > 0;
+
+      const active: string[] = [];
+      if (quantumVisible.current) active.push('quantum');
+      if (atomicVisible.current) active.push('atomic');
+      if (molecularVisible.current) active.push('molecular');
+      if (solarVisible.current) active.push('solar');
+      if (galacticVisible.current) active.push('galactic');
+      const nextValue = active.join(',');
+      if (gl.domElement.dataset.activeScenes !== nextValue) {
+        gl.domElement.dataset.activeScenes = nextValue;
+      }
+    };
+
+    if (!enableTransitions) {
+      syncActiveScenes();
+      return;
+    }
 
     let sections: JourneySections | null = null;
     const measure = () => {
@@ -68,7 +91,7 @@ export function ScaleJourneyManager({
         const element = document.getElementById(id);
         if (!element) return;
         measured[key as keyof JourneySections] = {
-          top: element.offsetTop,
+          top: element.getBoundingClientRect().top + window.scrollY,
           height: element.offsetHeight,
         };
       }
@@ -76,7 +99,10 @@ export function ScaleJourneyManager({
     };
 
     const update = () => {
-      if (!sections) return;
+      if (!sections) {
+        syncActiveScenes();
+        return;
+      }
       const state = getJourneyState(window.scrollY, window.innerHeight, sections);
       quantumMorphRef.current = state.quantumExit;
       atomicTransRef.current = state.atomicEntry;
@@ -88,6 +114,7 @@ export function ScaleJourneyManager({
       galacticTransRef.current = state.galacticEntry;
       galacticNextRef.current = state.treeMorph;
       cameraZRef.current = state.cameraZ;
+      syncActiveScenes();
     };
 
     measure();

@@ -9,6 +9,7 @@ export interface UmbrellaProduct {
   shortDescription: string;
   longDescription: string;
   brandToken: string;
+  brandTextToken: string;
   stackLabel: string;
   status: LifecycleStatus;
   portalUrl: string | null;
@@ -22,6 +23,7 @@ export interface ExternalPartnerSpotlight {
   name: string;
   description: string;
   brandToken: string;
+  brandTextToken: string;
   connectedProduct: string;
   status: LifecycleStatus;
 }
@@ -37,6 +39,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     longDescription:
       'Local-first, private email and communications engineered for speed, user ownership, and open interoperability.',
     brandToken: 'var(--brand-tapal)',
+    brandTextToken: 'var(--brand-tapal-text)',
     stackLabel: 'Framework + Ava FFI',
     status: 'Active Development',
     portalUrl: siteConfig.productPortalUrls.tapal,
@@ -53,6 +56,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     longDescription:
       'Private personal finance, multi-currency ledger clarity, and sovereign household wealth stewardship without ad-tech surveillance.',
     brandToken: 'var(--brand-kanakkupilla)',
+    brandTextToken: 'var(--brand-kanakkupilla-text)',
     stackLabel: 'Framework + Ava FFI',
     status: 'Active Development',
     portalUrl: siteConfig.productPortalUrls.kanakkupilla,
@@ -70,6 +74,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     longDescription:
       'Clean hydration commerce, logistics transparency, and sustainable water delivery operations.',
     brandToken: 'var(--brand-aquavelle)',
+    brandTextToken: 'var(--brand-aquavelle-text)',
     stackLabel: 'Framework + Ava FFI',
     status: 'Active Development',
     portalUrl: siteConfig.productPortalUrls.aquavelle,
@@ -87,6 +92,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     longDescription:
       '“Explain anything in any format.” Local-first omniverse explainer turning complex ideas into adaptive text, visuals, diagrams, and audio.',
     brandToken: 'var(--brand-brahmand)',
+    brandTextToken: 'var(--brand-brahmand-text)',
     stackLabel: 'Framework + Ava FFI',
     status: 'Active Development',
     portalUrl: siteConfig.productPortalUrls.brahmand,
@@ -105,6 +111,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     longDescription:
       'Strictly non-partisan civic and political literacy crafted in Indian Tricolour Civic Glassmorphism — starting with India’s 22 scheduled languages and scaling globally.',
     brandToken: 'var(--brand-rashtreeya)',
+    brandTextToken: 'var(--brand-rashtreeya-text)',
     stackLabel: 'Framework + Ava + MemKernel',
     status: 'Active Development',
     portalUrl: siteConfig.productPortalUrls.rashtreeya,
@@ -123,6 +130,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     longDescription:
       '“Connecting Generations. Uniting Families.” Local-first multi-generational family trees, stories, ancestral roots, milestones, and family gatherings in Heritage Nilavilakku Maroon Glass.',
     brandToken: 'var(--brand-palma)',
+    brandTextToken: 'var(--brand-palma-text)',
     stackLabel: 'Framework + Ava + MemKernel',
     status: 'Active Development',
     portalUrl: siteConfig.productPortalUrls.palma,
@@ -140,6 +148,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     longDescription:
       '“Achieve beyond your imagination.” End-to-end sports training centres, athlete development, and precision championship operations in Kinetic Championship Volt Glass, extensible to external dojos through Godha Connect.',
     brandToken: 'var(--brand-godha)',
+    brandTextToken: 'var(--brand-godha-text)',
     stackLabel: 'Framework + Ava + Godha Connect',
     status: 'Active Development',
     portalUrl: siteConfig.productPortalUrls.godha,
@@ -157,6 +166,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     longDescription:
       '“Global ID & Genuine Portfolio — built on verified proof, not claims.” Cryptographic Global ID, portable verified achievement portfolio, and enterprise credentialing in Sovereign Verified Teal Glass.',
     brandToken: 'var(--brand-folium)',
+    brandTextToken: 'var(--brand-folium-text)',
     stackLabel: 'Framework + Ava FFI',
     status: 'Active Development',
     portalUrl: siteConfig.productPortalUrls.folium,
@@ -174,6 +184,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     longDescription:
       'Upcoming Bevy pure-Rust political and governance strategy simulation powered natively by Ava, Ava Core, and MemKernel, linked directly and indirectly with Rashtreeya under the Innvt umbrella.',
     brandToken: 'var(--brand-minister)',
+    brandTextToken: 'var(--brand-minister-text)',
     stackLabel: 'Bevy Pure Rust + Ava Core',
     status: 'Upcoming',
     portalUrl: siteConfig.productPortalUrls['minister-of-state'],
@@ -190,6 +201,7 @@ export const godhaConnectPartner: ExternalPartnerSpotlight = {
   description:
     'Registered Shotokan Karate association serving as Flagship External Partner #1 connected to Godha’s multi-tenant external institution and dojo platform (Godha Connect) — demonstrating how independent sports institutions integrate cleanly with the Innvt ecosystem while owning their own public brand.',
   brandToken: 'var(--brand-godha)',
+  brandTextToken: 'var(--brand-godha-text)',
   connectedProduct: 'Godha',
   status: 'Active Development',
 };

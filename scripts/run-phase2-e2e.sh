@@ -3,6 +3,8 @@ set -euo pipefail
 
 cd /Users/jp/Organization/Innvt/Repositories/Home
 
+rm -rf test-results playwright-report
+
 echo "=== 1. Running full Playwright + axe suite (82 cases across Desktop & Mobile, 11 routes, Dark & Light) ==="
 npx playwright test --reporter=list
 
@@ -24,4 +26,4 @@ rm -rf test-results playwright-report
 
 echo "=== 3. Verifying SHA256SUMS.txt ==="
 (cd artifacts/phase2-visual-parity && shasum -a 256 -c SHA256SUMS.txt)
-echo "=== DONE: Playwright + axe + 11 live visual-parity captures complete ==="
+echo "=== DONE: 82/82 Playwright + axe + 11 live visual-parity captures complete ==="

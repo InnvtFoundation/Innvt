@@ -56,10 +56,19 @@ test.describe('production routes (Dark & Light accessibility + zero unpkg.com)',
       expect(thirdPartyUrls).toEqual([]);
       expect(messages).toEqual([]);
 
+      const setThemeAndSettle = async (theme: 'dark' | 'light') => {
+        await page.evaluate(
+          (nextTheme) =>
+            new Promise<void>((resolve) => {
+              document.documentElement.dataset.theme = nextTheme;
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            }),
+          theme,
+        );
+      };
+
       // Dark mode axe audit
-      await page.evaluate(() => {
-        document.documentElement.dataset.theme = 'dark';
-      });
+      await setThemeAndSettle('dark');
       const darkAxe = await new AxeBuilder({ page })
         .exclude('.canvas-container')
         .exclude('.static-visual-fallback')
@@ -67,9 +76,7 @@ test.describe('production routes (Dark & Light accessibility + zero unpkg.com)',
       expect(darkAxe.violations).toEqual([]);
 
       // Light mode axe audit
-      await page.evaluate(() => {
-        document.documentElement.dataset.theme = 'light';
-      });
+      await setThemeAndSettle('light');
       const lightAxe = await new AxeBuilder({ page })
         .exclude('.canvas-container')
         .exclude('.static-visual-fallback')

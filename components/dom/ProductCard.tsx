@@ -28,14 +28,14 @@ export default function ProductCard({ product, detailed = false }: ProductCardPr
             </h3>
           </div>
           {!detailed && (
-            <span className="mono-kicker text-[10px]" style={{ color: product.brandToken }}>
+            <span className="mono-kicker text-[10px]" style={{ color: product.brandTextToken }}>
               {product.shortCategory}
             </span>
           )}
         </div>
 
         {detailed && (
-          <p className="mono-kicker" style={{ color: product.brandToken }}>
+          <p className="mono-kicker" style={{ color: product.brandTextToken }}>
             {product.category}
           </p>
         )}
@@ -58,7 +58,7 @@ export default function ProductCard({ product, detailed = false }: ProductCardPr
               target="_blank"
               rel="noopener noreferrer"
               className="mono-kicker inline-flex items-center gap-1 underline"
-              style={{ color: product.brandToken }}
+              style={{ color: product.brandTextToken }}
             >
               <span>{product.portalLabel}</span>
               <ArrowUpRight size={13} aria-hidden="true" />
