@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+      - v0.3.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint
+      - run: npm run type-check
+      - run: npm run build
+      - run: npm run test:e2e
+      - name: Validate deployment configuration
+        run: |
+          docker compose config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.bootstrap.yml config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.local.yml config --quiet
+          sh -n deploy/nginx/99-cert-renewal.sh
+      - name: Build and start production app behind Nginx
+        run: docker compose -p innvt-ci -f docker-compose.yml -f docker-compose.local.yml up -d --build --wait --wait-timeout 180
+      - name: Verify proxy routes, build configuration, and headers
+        run: node deploy/check-local-stack.mjs
+      - name: Collect container logs
+        if: failure()
+        run: docker compose -p innvt-ci -f docker-compose.yml -f docker-compose.local.yml logs --tail=150
+      - name: Stop smoke-test containers
+        if: always()
+        run: docker compose -p innvt-ci -f docker-compose.yml -f docker-compose.local.yml down
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-diagnostics
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7

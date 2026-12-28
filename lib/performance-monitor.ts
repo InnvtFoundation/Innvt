@@ -24,6 +24,7 @@ class PerformanceMonitor {
   private frameCount = 0;
   private currentFPS = 60;
   private isMonitoring = false;
+  private autoAdjust = true;
   private qualityAdjustmentCooldown = 0;
   private readonly cooldownDuration = 5000; // 5 seconds between adjustments
 
@@ -35,12 +36,15 @@ class PerformanceMonitor {
   /**
    * Start monitoring performance
    */
-  start(): void {
+  start(autoAdjust = true): void {
     if (this.isMonitoring) return;
     
     this.isMonitoring = true;
+    this.autoAdjust = autoAdjust;
     this.lastFrameTime = performance.now();
     this.fpsHistory = [];
+    this.frameCount = 0;
+    if (this.qualityAdjustmentCooldown === 0) this.qualityAdjustmentCooldown = performance.now();
     
     if (process.env.NODE_ENV === 'development') {
       console.log('📊 Performance monitoring started');
@@ -83,7 +87,7 @@ class PerformanceMonitor {
     this.frameCount++;
 
     // Check if we need to adjust quality
-    if (this.frameCount % this.checkInterval === 0) {
+    if (this.autoAdjust && this.frameCount % this.checkInterval === 0) {
       this.checkPerformance();
     }
 
@@ -94,8 +98,9 @@ class PerformanceMonitor {
    * Get current performance metrics
    */
   getMetrics(): PerformanceMetrics {
+    // Total frames / elapsed time avoids bias from occasional very fast frames.
     const avgFPS = this.fpsHistory.length > 0
-      ? this.fpsHistory.reduce((a, b) => a + b, 0) / this.fpsHistory.length
+      ? this.fpsHistory.length / this.fpsHistory.reduce((sum, fps) => sum + 1 / fps, 0)
       : 60;
 
     const minFPS = this.fpsHistory.length > 0
@@ -222,5 +227,3 @@ class PerformanceMonitor {
 
 // Singleton instance
 export const performanceMonitor = new PerformanceMonitor();
-
-

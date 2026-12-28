@@ -1,26 +1,16 @@
 'use client';
 
 import { useRef, useMemo, type MutableRefObject } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useSceneFrame } from './SceneRuntime';
 import * as THREE from 'three';
 import { SceneProps } from './types';
+import { seededRandom } from '@/lib/seeded-random';
 
 interface GalacticExpanseProps extends SceneProps {
   nextTransitionProgress?: number;
   transitionProgressRef?: MutableRefObject<number>;
   nextTransitionProgressRef?: MutableRefObject<number>;
 }
-
-// Seeded RNG for deterministic generation
-function mulberry32(seed: number) {
-  return () => {
-    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-
 
 export default function GalacticExpanse({
   particleCount,
@@ -39,7 +29,8 @@ export default function GalacticExpanse({
 
   // ─── Spiral Disk Particles ───────────────────────────────────────────────
   const diskData = useMemo(() => {
-    const count = Math.max(particleCount, 50000);
+    const random = seededRandom(201);
+    const count = Math.max(particleCount, 1000);
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const siz = new Float32Array(count);
@@ -55,27 +46,27 @@ export default function GalacticExpanse({
     const colorBlue = new THREE.Color('#3355BB');
 
     for (let i = 0; i < count; i++) {
-      const rawR = Math.random();
+      const rawR = random();
       const r = Math.pow(rawR, 0.6) * galaxyRadius;
 
       const armIndex = i % arms;
       const baseAngle = (armIndex / arms) * Math.PI * 2;
       const spinAngle = r * windFactor / galaxyRadius * Math.PI * 4;
 
-      const isInterArm = Math.random() < 0.6;
+      const isInterArm = random() < 0.6;
       let scatter: number;
       if (isInterArm) {
-        scatter = Math.random() * Math.PI * 2;
+        scatter = random() * Math.PI * 2;
       } else {
         const armSpread = 0.4 + 1.0 * (r / galaxyRadius);
-        scatter = (Math.pow(Math.random(), 1.5) * (Math.random() < 0.5 ? 1 : -1)) * armSpread;
+        scatter = (Math.pow(random(), 1.5) * (random() < 0.5 ? 1 : -1)) * armSpread;
       }
 
       const angle = isInterArm ? scatter : baseAngle + spinAngle + scatter;
       const x = Math.cos(angle) * r;
       const z = Math.sin(angle) * r;
       const diskThickness = 0.2 + 2.0 * Math.exp(-r / 6);
-      const y = (Math.random() - 0.5) * diskThickness * Math.pow(Math.random(), 0.5);
+      const y = (random() - 0.5) * diskThickness * Math.pow(random(), 0.5);
 
       pos[i * 3] = x;
       pos[i * 3 + 1] = y;
@@ -93,16 +84,16 @@ export default function GalacticExpanse({
         mixedColor = colorBlue.clone().lerp(new THREE.Color('#1A2A66'), (t - 0.6) / 0.4);
       }
       const dimFactor = isInterArm ? 0.7 : 1.0;
-      const colorVar = (0.9 + Math.random() * 0.2) * dimFactor;
+      const colorVar = (0.9 + random() * 0.2) * dimFactor;
       col[i * 3] = mixedColor.r * colorVar;
       col[i * 3 + 1] = mixedColor.g * colorVar;
       col[i * 3 + 2] = mixedColor.b * colorVar;
 
       const baseSize = t < 0.15
-        ? 3.0 + Math.random() * 3.0
-        : (isInterArm ? 0.4 + Math.random() * 1.0 : 0.8 + Math.random() * 2.0);
+        ? 3.0 + random() * 3.0
+        : (isInterArm ? 0.4 + random() * 1.0 : 0.8 + random() * 2.0);
       siz[i] = baseSize * (1 - t * 0.2);
-      rnd[i] = Math.random();
+      rnd[i] = random();
     }
 
     return { pos, col, siz, rnd, count };
@@ -113,7 +104,7 @@ export default function GalacticExpanse({
     const count = diskData.count;
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
-    const rand = mulberry32(999);
+    const rand = seededRandom(999);
 
     // Rounded deciduous tree — outline only, drawn from galaxy dots
     // Canopy: larger ellipsoid dome, particles only on surface shell
@@ -231,7 +222,8 @@ export default function GalacticExpanse({
 
   // ─── Bright Core Particles ──────────────────────────────────────────────
   const coreData = useMemo(() => {
-    const count = 8000;
+    const random = seededRandom(202);
+    const count = Math.min(8000, Math.max(800, Math.floor(particleCount * 0.08)));
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const siz = new Float32Array(count);
@@ -240,9 +232,9 @@ export default function GalacticExpanse({
     const warmColor = new THREE.Color('#FFBA50');
 
     for (let i = 0; i < count; i++) {
-      const r = Math.pow(Math.random(), 2.0) * 10.0;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
+      const r = Math.pow(random(), 2.0) * 10.0;
+      const theta = random() * Math.PI * 2;
+      const phi = Math.acos(2 * random() - 1);
 
       pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.3;
@@ -254,15 +246,16 @@ export default function GalacticExpanse({
       col[i * 3 + 1] = c.g;
       col[i * 3 + 2] = c.b;
 
-      siz[i] = (1 - t) * 4.0 + Math.random() * 2.0;
+      siz[i] = (1 - t) * 4.0 + random() * 2.0;
     }
 
     return { pos, col, siz, count };
-  }, []);
+  }, [particleCount]);
 
   // ─── Dust Lane Particles ────────────────────────────────────────────────
   const dustData = useMemo(() => {
-    const count = 4000;
+    const random = seededRandom(203);
+    const count = Math.min(4000, Math.max(400, Math.floor(particleCount * 0.04)));
     const pos = new Float32Array(count * 3);
     const siz = new Float32Array(count);
 
@@ -270,26 +263,27 @@ export default function GalacticExpanse({
     const arms = 2;
 
     for (let i = 0; i < count; i++) {
-      const r = Math.pow(Math.random(), 0.6) * galaxyRadius * 0.7;
+      const r = Math.pow(random(), 0.6) * galaxyRadius * 0.7;
       const armIndex = i % arms;
       const baseAngle = (armIndex / arms) * Math.PI * 2;
       const spinAngle = r * 1.8 / galaxyRadius * Math.PI * 4;
-      const offset = 0.3 + Math.random() * 0.2;
+      const offset = 0.3 + random() * 0.2;
       const angle = baseAngle + spinAngle + offset;
 
       pos[i * 3] = Math.cos(angle) * r;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 0.3;
+      pos[i * 3 + 1] = (random() - 0.5) * 0.3;
       pos[i * 3 + 2] = Math.sin(angle) * r;
 
-      siz[i] = 2.0 + Math.random() * 3.0;
+      siz[i] = 2.0 + random() * 3.0;
     }
 
     return { pos, siz, count };
-  }, []);
+  }, [particleCount]);
 
   // ─── Background Stars ─────────────────────────────────────────────────
   const starsData = useMemo(() => {
-    const count = 8000;
+    const random = seededRandom(204);
+    const count = Math.min(8000, Math.max(800, Math.floor(particleCount * 0.08)));
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const siz = new Float32Array(count);
@@ -306,36 +300,36 @@ export default function GalacticExpanse({
     ];
 
     for (let i = 0; i < count; i++) {
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      const radius = 40 + Math.random() * 160;
+      const theta = random() * Math.PI * 2;
+      const phi = Math.acos(2 * random() - 1);
+      const radius = 40 + random() * 160;
 
       pos[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
       pos[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
       pos[i * 3 + 2] = radius * Math.cos(phi);
 
-      const colorIndex = Math.random() < 0.6
-        ? Math.floor(Math.random() * 3)
-        : Math.floor(Math.random() * starColors.length);
+      const colorIndex = random() < 0.6
+        ? Math.floor(random() * 3)
+        : Math.floor(random() * starColors.length);
       const c = starColors[colorIndex];
-      const brightness = 0.6 + Math.random() * 0.4;
+      const brightness = 0.6 + random() * 0.4;
       col[i * 3] = c.r * brightness;
       col[i * 3 + 1] = c.g * brightness;
       col[i * 3 + 2] = c.b * brightness;
 
-      const roll = Math.random();
+      const roll = random();
       if (roll < 0.10) {
-        siz[i] = 1.5 + Math.random() * 2.5;
+        siz[i] = 1.5 + random() * 2.5;
       } else {
-        siz[i] = 0.4 + Math.random() * 1.0;
+        siz[i] = 0.4 + random() * 1.0;
       }
-      rnd[i] = Math.random();
+      rnd[i] = random();
     }
 
     return { pos, col, siz, rnd, count };
-  }, []);
+  }, [particleCount]);
 
-  useFrame((state) => {
+  useSceneFrame((state) => {
     if (!groupRef.current) return;
     const tp = transitionProgressRef ? transitionProgressRef.current : transitionProgress;
     const ntp = nextTransitionProgressRef ? nextTransitionProgressRef.current : nextTransitionProgress;
@@ -387,7 +381,7 @@ export default function GalacticExpanse({
       // Stars dim slightly but stay visible as backdrop
       starsMaterialRef.current.uniforms.uOpacity.value = starsOpacity * Math.max(1 - ntp * 0.4, 0.5);
     }
-  });
+  }, -1);
 
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio : 2;
 

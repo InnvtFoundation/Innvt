@@ -128,11 +128,17 @@ const QUALITY_PRESETS: Record<QualityTier, QualitySettings> = {
   },
 };
 
+export function getQualityPreset(tier: QualityTier): QualitySettings {
+  return QUALITY_PRESETS[tier];
+}
+
 /**
  * Cached GPU tier result to avoid multiple detections
  */
 let cachedGPUTier: TierResult | null = null;
 let cachedQualitySettings: QualitySettings | null = null;
+let detectionPromise: Promise<{ gpuTier: TierResult; qualitySettings: QualitySettings }> | null = null;
+let webGL2Supported: boolean | null = null;
 
 /**
  * Detect GPU tier and return quality settings
@@ -149,52 +155,35 @@ export async function detectGPUTier(): Promise<{
     };
   }
 
-  try {
-    // Detect GPU tier
-    const gpuTier = await getGPUTier();
-    
-    // Get quality settings based on tier
-    const tier = Math.min(3, Math.max(0, gpuTier.tier)) as QualityTier;
-    const qualitySettings = QUALITY_PRESETS[tier];
-
-    // Cache results
-    cachedGPUTier = gpuTier;
-    cachedQualitySettings = qualitySettings;
-
-    // Log detection results (development only)
-    if (process.env.NODE_ENV === 'development') {
-      console.log('🎮 GPU Detection Results:', {
-        tier: gpuTier.tier,
-        type: gpuTier.type,
-        isMobile: gpuTier.isMobile,
-        fps: gpuTier.fps,
-        gpu: gpuTier.gpu,
-        qualitySettings: {
-          particleCount: qualitySettings.particleCount,
-          postProcessing: qualitySettings.postProcessing,
-          shaderComplexity: qualitySettings.shaderComplexity,
-        },
-      });
+  if (detectionPromise) return detectionPromise;
+  detectionPromise = (async () => {
+    const context = createWebGL2Context();
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    let gpuTier: TierResult;
+    if (!context) {
+      gpuTier = { tier: 0, type: 'WEBGL_UNSUPPORTED' };
+    } else {
+      try {
+        gpuTier = await Promise.race([
+          getGPUTier({ glContext: context }),
+          new Promise<never>((_, reject) => {
+            timeout = setTimeout(() => reject(new Error('GPU benchmark timeout')), 6000);
+          }),
+        ]);
+      } catch {
+        // Benchmark data is optional: a verified WebGL2 device can use low quality offline.
+        gpuTier = { tier: 1, type: 'FALLBACK', fps: 30 };
+      } finally {
+        clearTimeout(timeout);
+        releaseContext(context);
+      }
     }
-
-    return { gpuTier, qualitySettings };
-  } catch (error) {
-    console.error('❌ GPU detection failed, using fallback settings:', error);
-    
-    // Fallback to Tier 1 (safe default)
-    const fallbackSettings = QUALITY_PRESETS[1];
-    
-    return {
-      gpuTier: {
-        tier: 1,
-        type: 'FALLBACK',
-        isMobile: false,
-        fps: 30,
-        gpu: 'unknown',
-      },
-      qualitySettings: fallbackSettings,
-    };
-  }
+    const tier = Math.min(3, Math.max(0, gpuTier.tier)) as QualityTier;
+    cachedGPUTier = gpuTier;
+    cachedQualitySettings = QUALITY_PRESETS[tier];
+    return { gpuTier, qualitySettings: cachedQualitySettings };
+  })();
+  return detectionPromise;
 }
 
 /**
@@ -222,15 +211,27 @@ export function setQualityTier(tier: QualityTier): void {
  * Check if WebGL is supported
  */
 export function isWebGLSupported(): boolean {
+  if (webGL2Supported !== null) return webGL2Supported;
+  const context = createWebGL2Context();
+  if (context) releaseContext(context);
+  return webGL2Supported === true;
+}
+
+function createWebGL2Context(): WebGL2RenderingContext | null {
   try {
+    if (typeof document === 'undefined') return null;
     const canvas = document.createElement('canvas');
-    return !!(
-      window.WebGLRenderingContext &&
-      (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-    );
+    const context = canvas.getContext('webgl2', { antialias: false });
+    webGL2Supported = Boolean(context);
+    return context;
   } catch {
-    return false;
+    webGL2Supported = false;
+    return null;
   }
+}
+
+function releaseContext(context: WebGL2RenderingContext) {
+  context.getExtension('WEBGL_lose_context')?.loseContext();
 }
 
 /**
@@ -240,4 +241,3 @@ export function shouldUse2DFallback(): boolean {
   const settings = getQualitySettings();
   return settings.use2DFallback || !isWebGLSupported();
 }
-

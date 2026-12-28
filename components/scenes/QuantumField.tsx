@@ -14,10 +14,11 @@
  */
 
 import { useRef, useMemo, useEffect, type MutableRefObject } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useSceneFrame } from './SceneRuntime';
 import * as THREE from 'three';
 import { SceneProps } from './types';
 import { curlNoise } from '@/lib/shaders/noise.glsl';
+import { seededRandom } from '@/lib/seeded-random';
 
 /**
  * Particle Material with GPU-based Curl Noise
@@ -49,19 +50,10 @@ class QuantumParticleMaterial extends THREE.ShaderMaterial {
         attribute vec3 aInitialPosition;
         attribute float aRandomOffset;
 
-        // Morph target attributes (optional)
-        attribute vec3 aTargetPosition;
-        attribute float aTargetType;  // 0 = electron, 1 = nucleus
-        attribute float aOrbitalRadius;
-        attribute float aOrbitalSpeed;
-        attribute float aOrbitalOffset;
-        attribute float aOrbitalTilt;
-
         varying vec3 vPosition;
         varying float vDistance;
         varying float vRandomOffset;
         varying float vTransitionProgress;
-        varying float vTargetType;
 
         ${curlNoise}
 
@@ -80,7 +72,6 @@ class QuantumParticleMaterial extends THREE.ShaderMaterial {
           vPosition = pos;
           vRandomOffset = aRandomOffset;
           vTransitionProgress = uTransitionProgress;
-          vTargetType = aTargetType;
 
           // Transform to view space
           vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
@@ -106,7 +97,6 @@ class QuantumParticleMaterial extends THREE.ShaderMaterial {
             varying float vDistance;
             varying float vRandomOffset;
             varying float vTransitionProgress;
-            varying float vTargetType;
 
             void main() {
               // Create circular particle shape
@@ -160,21 +150,14 @@ class QuantumParticleMaterial extends THREE.ShaderMaterial {
 interface QuantumFieldProps extends SceneProps {
   transitionProgress?: number;  // 0 = fully visible, 1 = transitioned to next scale
   transitionProgressRef?: MutableRefObject<number>;
-  morphTargets?: {
-    targetPositions: Float32Array;
-    targetTypes: Float32Array;
-    orbitalRadii: Float32Array;
-    orbitalSpeeds: Float32Array;
-    orbitalOffsets: Float32Array;
-    orbitalTilts: Float32Array;
-  };
 }
 
-export function QuantumField({ particleCount, transitionProgress = 0, transitionProgressRef, morphTargets }: QuantumFieldProps) {
+export function QuantumField({ particleCount, transitionProgress = 0, transitionProgressRef }: QuantumFieldProps) {
   const pointsRef = useRef<THREE.Points>(null);
 
   // Create geometry with initial positions and random offsets
   const geometry = useMemo(() => {
+    const random = seededRandom(101);
     const geo = new THREE.BufferGeometry();
 
     const positions = new Float32Array(particleCount * 3);
@@ -186,9 +169,9 @@ export function QuantumField({ particleCount, transitionProgress = 0, transition
 
       // Random positions in a MUCH LARGER sphere (20 instead of 8)
       // This spreads particles out to reduce density
-      const radius = Math.random() * 20;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
+      const radius = random() * 20;
+      const theta = random() * Math.PI * 2;
+      const phi = Math.acos(2 * random() - 1);
 
       const x = radius * Math.sin(phi) * Math.cos(theta);
       const y = radius * Math.sin(phi) * Math.sin(theta);
@@ -204,7 +187,7 @@ export function QuantumField({ particleCount, transitionProgress = 0, transition
       initialPositions[i3 + 2] = z;
 
       // Random offset for variation
-      randomOffsets[i] = Math.random() * 10.0;
+      randomOffsets[i] = random() * 10.0;
     }
 
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -216,22 +199,6 @@ export function QuantumField({ particleCount, transitionProgress = 0, transition
 
   // Create material
   const material = useMemo(() => new QuantumParticleMaterial(), []);
-
-  // Set morph target attributes when provided
-  useEffect(() => {
-    if (!morphTargets || !geometry) return;
-
-    if (process.env.NODE_ENV === 'development') {
-      console.log('[QuantumField] Setting morph targets for particle morphing');
-    }
-
-    geometry.setAttribute('aTargetPosition', new THREE.BufferAttribute(morphTargets.targetPositions, 3));
-    geometry.setAttribute('aTargetType', new THREE.BufferAttribute(morphTargets.targetTypes, 1));
-    geometry.setAttribute('aOrbitalRadius', new THREE.BufferAttribute(morphTargets.orbitalRadii, 1));
-    geometry.setAttribute('aOrbitalSpeed', new THREE.BufferAttribute(morphTargets.orbitalSpeeds, 1));
-    geometry.setAttribute('aOrbitalOffset', new THREE.BufferAttribute(morphTargets.orbitalOffsets, 1));
-    geometry.setAttribute('aOrbitalTilt', new THREE.BufferAttribute(morphTargets.orbitalTilts, 1));
-  }, [morphTargets, geometry]);
 
   // Keep uPixelRatio at 1.0 - we ignore device pixel ratio and use CSS pixels only
   // This ensures consistent rendering based on window size, not display type
@@ -265,8 +232,8 @@ export function QuantumField({ particleCount, transitionProgress = 0, transition
     };
   }, [material]);
 
-  // Animation loop - ALWAYS animate, regardless of isActive
-  useFrame((state) => {
+  // Shader time advances only while this scene is visible.
+  useSceneFrame((state) => {
     if (!material) return;
 
     const time = state.clock.elapsedTime;
@@ -277,13 +244,13 @@ export function QuantumField({ particleCount, transitionProgress = 0, transition
     material.uniforms.uTransitionProgress.value = tp;
   });
 
-  // Cleanup geometry and material on unmount
+  // Dispose each owned resource independently when a quality rebuild replaces it.
   useEffect(() => {
-    return () => {
-      geometry.dispose();
-      material.dispose();
-    };
-  }, [geometry, material]);
+    return () => geometry.dispose();
+  }, [geometry]);
+  useEffect(() => {
+    return () => material.dispose();
+  }, [material]);
 
   return (
     <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />

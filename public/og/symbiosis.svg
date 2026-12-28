@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#000"/>
+  <g fill="none" stroke="#d4af37" opacity="0.55">
+    <circle cx="310" cy="315" r="160" stroke-width="4"/>
+    <circle cx="310" cy="315" r="92" stroke-width="3"/>
+    <path d="M150 315h320M310 155v320" stroke-width="2"/>
+  </g>
+  <circle cx="310" cy="315" r="34" fill="#f4e4c1"/>
+  <text x="520" y="230" font-family="Arial, Helvetica, sans-serif" font-size="40" fill="#d4af37">Phase 3</text>
+  <text x="520" y="325" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="800" fill="#fff">Symbiosis</text>
+  <text x="524" y="390" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#e5e5e5">Engineering the system for a thriving world.</text>
+</svg>

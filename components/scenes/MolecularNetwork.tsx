@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useMemo, useEffect, type MutableRefObject } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useSceneFrame, useSceneDetail } from './SceneRuntime';
 import * as THREE from 'three';
 import { SceneProps } from './types';
 import {
@@ -58,6 +58,7 @@ function MoleculeNucleus({
   const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const lightRef = useRef<THREE.PointLight>(null);
+  const { nucleusDetail, electronDetail } = useSceneDetail();
 
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
@@ -65,7 +66,7 @@ function MoleculeNucleus({
     uIsOxygen: { value: isOxygen ? 1.0 : 0.0 },
   }), [isOxygen]);
 
-  useFrame((state) => {
+  useSceneFrame((state) => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
       materialRef.current.uniforms.uOpacity.value = opacityRef.current;
@@ -81,7 +82,7 @@ function MoleculeNucleus({
   return (
     <group>
       <mesh ref={meshRef}>
-        <icosahedronGeometry args={[radius, isOxygen ? 32 : 16]} />
+        <icosahedronGeometry args={[radius, isOxygen ? nucleusDetail : electronDetail]} />
         <shaderMaterial
           ref={materialRef}
           transparent
@@ -182,7 +183,7 @@ function NucleusCorona({
     uIsOxygen: { value: isOxygen ? 1.0 : 0.0 },
   }), [isOxygen]);
 
-  useFrame((state) => {
+  useSceneFrame((state) => {
     if (meshRef.current) {
       meshRef.current.quaternion.copy(state.camera.quaternion);
     }
@@ -289,7 +290,7 @@ function MoleculeBond({
     };
   }, [lineObj]);
 
-  useFrame(() => {
+  useSceneFrame(() => {
     const positions = lineObj.geometry.attributes.position as THREE.BufferAttribute;
     positions.setXYZ(0, startRef.current.x, startRef.current.y, startRef.current.z);
     positions.setXYZ(1, endRef.current.x, endRef.current.y, endRef.current.z);
@@ -330,7 +331,7 @@ export default function MolecularNetwork({
   const h1GroupRef = useRef<THREE.Group>(null);
   const h2GroupRef = useRef<THREE.Group>(null);
 
-  useFrame((state) => {
+  useSceneFrame((state) => {
     if (!groupRef.current) return;
 
     const tp = transitionProgressRef ? transitionProgressRef.current : transitionProgress;
@@ -383,7 +384,7 @@ export default function MolecularNetwork({
 
     // Opacity: fade in with tp, fade out quickly with ntp (gone by ntp ~0.25)
     opacityRef.current = tp * Math.max(1 - ntp * 4, 0);
-  });
+  }, -1);
 
   return (
     <group ref={groupRef} position={[0, 2.2, 0]} scale={0.56}>

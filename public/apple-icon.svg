@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Innvt">
+  <rect width="180" height="180" fill="#000"/>
+  <circle cx="90" cy="90" r="68" fill="none" stroke="#d4af37" stroke-width="8"/>
+  <path d="M50 116V64h17v52zm31 0V64h17l31 31V64h17v52h-16L98 84v32z" fill="#f4e4c1"/>
+</svg>

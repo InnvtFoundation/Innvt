@@ -1,43 +1,30 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import PhasePage from '@/components/dom/PhasePage';
+import { requirePhase, SITE_URL } from '@/lib/site-content';
 
 export const metadata: Metadata = {
   title: 'Horizon — Innvt',
-  description: 'Building beyond our known frontier. Transcending our own systems to explore the infinite.',
+  description:
+    'Innvt Horizon holds the long-range vision: Expansion beyond Earth and Commune as a universal community of species.',
+  alternates: {
+    canonical: `${SITE_URL}/horizon`,
+  },
+  openGraph: {
+    title: 'Horizon — Innvt',
+    description:
+      'The interplanetary and interspecies horizon of the Build Beyond mission.',
+    url: `${SITE_URL}/horizon`,
+    images: [{ url: '/og/horizon.png', width: 1200, height: 630, alt: 'Innvt Horizon' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Horizon — Innvt',
+    description:
+      'The interplanetary and interspecies horizon of the Build Beyond mission.',
+    images: ['/og/horizon.png'],
+  },
 };
 
 export default function HorizonPage() {
-  return (
-    <main className="relative min-h-screen">
-      <div className="container mx-auto px-6 py-20">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 mb-12 gradient-gold"
-        >
-          <ArrowLeft size={20} />
-          Back to Home
-        </Link>
-
-        <div className="max-w-4xl">
-          <div className="mb-8">
-            <p className="font-semibold mb-4 gradient-gold">
-              Phase 4
-            </p>
-            <h1 className="text-hero font-bold mb-6 gradient-gold">Horizon</h1>
-            <p className="text-xl text-foreground-secondary leading-relaxed">
-              Building beyond our known frontier.
-            </p>
-          </div>
-
-          <div className="prose prose-invert prose-lg max-w-none">
-            <p className="text-foreground-tertiary leading-relaxed">
-              Looking up from the forest to the stars; the limit of what we can see, and the drive
-              to go beyond it; the next, endless frontier. Human potential has no final horizon.
-            </p>
-          </div>
-        </div>
-      </div>
-    </main>
-  );
+  return <PhasePage phase={requirePhase('horizon')} />;
 }

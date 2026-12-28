@@ -1,44 +1,30 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import PhasePage from '@/components/dom/PhasePage';
+import { requirePhase, SITE_URL } from '@/lib/site-content';
 
 export const metadata: Metadata = {
   title: 'Genesis — Innvt',
-  description: 'Architecting the tools for a new reality. The Origin; the creation of the first spark; igniting the core in the void.',
+  description:
+    'Innvt Genesis turns the Build Beyond vision into practical products: Hestia, Dionysus, Yggdrasil, Education, Sports, Optics, Journey, Reminiscence, and Innvt Drop.',
+  alternates: {
+    canonical: `${SITE_URL}/genesis`,
+  },
+  openGraph: {
+    title: 'Genesis — Innvt',
+    description:
+      'The first spark: focused products that earn trust, revenue, and operational strength.',
+    url: `${SITE_URL}/genesis`,
+    images: [{ url: '/og/genesis.png', width: 1200, height: 630, alt: 'Innvt Genesis' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Genesis — Innvt',
+    description:
+      'The first spark: focused products that earn trust, revenue, and operational strength.',
+    images: ['/og/genesis.png'],
+  },
 };
 
 export default function GenesisPage() {
-  return (
-    <main className="relative min-h-screen">
-      <div className="container mx-auto px-6 py-20">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 mb-12 gradient-gold"
-        >
-          <ArrowLeft size={20} />
-          Back to Home
-        </Link>
-
-        <div className="max-w-4xl">
-          <div className="mb-8">
-            <p className="font-semibold mb-4 gradient-gold">
-              Phase 1
-            </p>
-            <h1 className="text-hero font-bold mb-6 gradient-gold">Genesis</h1>
-            <p className="text-xl text-foreground-secondary leading-relaxed">
-              Architecting the tools for a new reality.
-            </p>
-          </div>
-
-          <div className="prose prose-invert prose-lg max-w-none">
-            <p className="text-foreground-tertiary leading-relaxed">
-              The Origin; the creation of the first spark; planting the seeds in the desert from
-              which everything else will grow. This is where innovation begins, where we lay the
-              foundational tools and systems that will empower transformation.
-            </p>
-          </div>
-        </div>
-      </div>
-    </main>
-  );
+  return <PhasePage phase={requirePhase('genesis')} />;
 }

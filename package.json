@@ -5,37 +5,68 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node scripts/start.mjs",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium",
+    "test:production": "npm run lint && npm run type-check && npm run build && npm run test:e2e",
+    "docker:build": "docker build -t innvt-website .",
+    "assets:generate": "node scripts/generate-assets.mjs"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
-    "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.5.0",
     "@react-three/postprocessing": "^3.0.4",
+    "@sentry/nextjs": "^10.53.1",
     "detect-gpu": "^5.0.70",
     "geist": "^1.7.0",
     "gsap": "^3.14.2",
     "lenis": "^1.3.18",
     "lucide-react": "^0.577.0",
-    "next": "^16.1.6",
+    "next": "^16.3.8",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "three": "^0.183.2"
+    "three": "^0.181.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.11.3",
+    "@playwright/test": "^1.60.0",
     "@tailwindcss/postcss": "^4.2.1",
     "@types/node": "^25.5.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "@types/three": "^0.183.1",
+    "@types/three": "^0.181.0",
     "eslint": "^9.39.4",
-    "eslint-config-next": "^16.1.6",
-    "postcss": "^8.5.8",
+    "eslint-config-next": "^16.3.8",
+    "postcss": "^8.5.28",
     "prettier": "^3.8.1",
     "tailwindcss": "^4.2.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "sharp": "^0.35.5"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.28"
+    }
+  },
+  "description": "Innvt — Build Beyond: an accessible quantum-to-cosmic brand experience.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/innvt/Innvt.git"
+  },
+  "homepage": "https://innvt.com",
+  "bugs": {
+    "url": "https://github.com/innvt/Innvt/issues"
+  },
+  "keywords": [
+    "innvt",
+    "nextjs",
+    "threejs",
+    "webgl",
+    "accessibility"
+  ],
+  "engines": {
+    "node": ">=22"
   }
 }

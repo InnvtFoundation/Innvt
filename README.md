@@ -1,180 +1,84 @@
-# Innvt - Build Beyond
+# Innvt — Build Beyond
 
-A futuristic, visually stunning brand experience website built with Next.js 15, React Three Fiber, GSAP, and Lenis smooth scrolling. The site features a **Quantum to Cosmic** scale journey — a scientifically grounded, artistic visualization of the universe across 6 scales of magnitude, all driven by scroll-based particle morphing.
+Innvt is a Next.js 16 and React 19 website with an accessible scroll-driven quantum-to-cosmic journey. Three.js, React Three Fiber, GSAP, and Lenis provide the visual layer; DOM content and a static fallback keep the website usable across devices and motion preferences.
 
-## Tech Stack
+Start with [START_HERE.md](START_HERE.md). Content lives in `lib/site-content.ts`; speculative phases are labeled as future plans.
 
-### Core Framework
-- **Next.js 15** — React framework with App Router
-- **React 19** — UI library
-- **TypeScript** — Type safety and better DX
+## Routes
 
-### 3D Graphics & WebGL
-- **Three.js** — 3D graphics library
-- **React Three Fiber** — React renderer for Three.js
-- **@react-three/drei** — Useful helpers for R3F
-- **Custom GLSL Shaders** — Vertex/fragment shaders for particle systems, orbital mechanics, and morphing transitions
+| Route | Content |
+| --- | --- |
+| `/` | Build Beyond journey and phase exploration |
+| `/genesis` | Hestia, Dionysus, Yggdrasil, Education, Sports, Optics, Journey, Reminiscence, Drop |
+| `/cultivation` | Vidya, Economy, Habitat, Care |
+| `/symbiosis` | Transit, Energy, Agri |
+| `/horizon` | Expansion, Commune |
+| `/api/health` | Application health and release version |
+| `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest` | Generated discovery and application metadata |
 
-### Animation
-- **GSAP 3** — Professional-grade animation library
-- **ScrollTrigger** — Scroll-driven transitions between scales
+## Run locally
 
-### Smooth Scrolling
-- **Lenis** — Smooth scroll library with scroll position persistence
+Node.js 22 is the supported development and deployment version.
 
-### Styling
-- **Tailwind CSS** — Utility-first CSS framework
-- **Geist Font** — Modern font family
-
-## Project Structure
-
-```
-innvt-website/
-├── app/                              # Next.js App Router
-│   ├── layout.tsx                   # Root layout with metadata
-│   ├── page.tsx                     # Homepage — Scale Journey
-│   ├── globals.css                  # Global styles
-│   ├── genesis/                     # Phase 1 page
-│   ├── cultivation/                 # Phase 2 page
-│   ├── symbiosis/                   # Phase 3 page
-│   └── horizon/                     # Phase 4 page
-├── components/
-│   ├── canvas/
-│   │   └── Scene.tsx               # Main 3D scene container
-│   ├── dom/
-│   │   ├── Hero.tsx                # Hero section with tagline
-│   │   └── PhaseSection.tsx        # Phase card component
-│   ├── scenes/                      # Scale journey scenes
-│   │   ├── ScaleJourneyManager.tsx  # Orchestrates all transitions via ScrollTrigger
-│   │   ├── QuantumField.tsx         # Scale 1: Quantum fluctuations (Hero)
-│   │   ├── CinematicAtom.tsx        # Scale 2: Single Bohr atom (transition)
-│   │   ├── MolecularNetwork.tsx     # Scale 3: Molecular bonds (Phase 2)
-│   │   ├── OrbitalHarmony.tsx       # Scale 4: Solar system (Phase 3)
-│   │   ├── GalacticExpanse.tsx      # Scale 5: Spiral galaxy → tree morph (Phase 4)
-│   │   └── types.ts                 # Shared TypeScript types
-│   └── shared/
-│       ├── SmoothScroll.tsx         # Lenis wrapper with scroll restoration
-│       ├── GPUDetectionProvider.tsx  # GPU capability detection
-│       └── WebGLErrorBoundary.tsx   # WebGL error handling
-├── lib/
-│   ├── scene-constants.ts           # Shared constants across scenes
-│   ├── particle-morphing.ts         # Particle position/morph utilities
-│   ├── atomic-elements.ts           # Atomic element data and geometry
-│   ├── orbital-components.tsx       # Solar system planet/ring components
-│   ├── gpu-detection.ts             # GPU tier detection logic
-│   ├── performance-monitor.ts       # Runtime performance monitoring
-│   └── shaders/
-│       └── noise.glsl.ts            # Shared noise functions for shaders
-└── public/                           # Static assets
-```
-
-## Quantum to Cosmic Journey
-
-The homepage features a continuous scroll-driven journey through 6 scales of the universe. Each scale is a GPU-accelerated particle system (50k–100k+ particles) that morphs seamlessly into the next via custom GLSL shaders.
-
-| Scale | Scene | Description |
-|-------|-------|-------------|
-| **1. Quantum Field** | `QuantumField.tsx` | Planck-scale fluctuations — particles fade out on scroll transition |
-| **2. Atomic Dance** | `CinematicAtom.tsx` | Bohr model atom with orbiting electrons |
-| **3. Molecular Network** | `MolecularNetwork.tsx` | Atoms bonding into complex molecular structures |
-| **4. Solar System** | `OrbitalHarmony.tsx` | Planetary orbits with rings, moons, and sun corona (30° viewing angle) |
-| **5. Galactic Expanse** | `GalacticExpanse.tsx` | Spiral galaxy that morphs into a rounded deciduous tree |
-
-### Key Technical Features
-- **Particle morphing**: Staggered `smoothstep` per particle using seeded random offsets for organic transitions
-- **Scroll-driven animation**: GSAP ScrollTrigger controls all transition progress via refs (no React state)
-- **Scroll restoration**: Browser back button returns to exact scroll position using `sessionStorage`
-- **ScrollTrigger lifecycle**: Custom `lenis-ready` event ensures ScrollTriggers re-initialize after navigation
-- **GPU adaptation**: Automatic quality scaling based on detected GPU capabilities
-
-## Getting Started
-
-### Prerequisites
-- Node.js 18+
-- npm or yarn
-
-### Installation
-
-1. Install dependencies:
-```bash
-npm install
-```
-
-2. Run the development server:
-```bash
+```sh
+npm ci
 npm run dev
 ```
 
-3. Open [http://localhost:3000](http://localhost:3000) in your browser
+Open [localhost:3000](http://localhost:3000). For a production run:
 
-### Available Scripts
-
-- `npm run dev` — Start development server
-- `npm run build` — Build for production
-- `npm run start` — Start production server
-- `npm run lint` — Run ESLint
-
-> **Note**: Inline GLSL shader string changes do not hot-reload — a full dev server restart is required after modifying shaders.
-
-## Design System
-
-### Colors
-- **Background**: `#000000` (Pure black)
-- **Foreground**: `#ffffff` (White)
-- **Accent**: `#e18638` (Orange gradient)
-- **Border**: `#262626` (Dark gray)
-
-### Typography
-- **Hero**: Clamp(3rem, 8vw, 7rem)
-- **Section**: Clamp(2rem, 5vw, 4rem)
-- **Subsection**: Clamp(1.5rem, 3vw, 2.5rem)
-
-## Brand Information
-
-### Tagline
-**Build Beyond**
-
-### Vision
-To create a thriving, sustainable world where every being feels at home — on Earth and beyond.
-
-### Mission
-To architect the foundational tools and systems that empower humanity to solve its greatest challenges and consciously shape its future.
-
-### Four Phases
-
-1. **Genesis** — Architecting the tools for a new reality
-2. **Cultivation** — Creating the space for potential to build
-3. **Symbiosis** — Engineering the system for a thriving world
-4. **Horizon** — Building beyond our known frontier
-
-## Deployment
-
-### Vercel (Recommended)
-```bash
+```sh
 npm run build
-vercel deploy
+npm run start
 ```
 
-### Other Platforms
-The project can be deployed to any platform that supports Next.js:
-- Netlify
-- AWS Amplify
-- Cloudflare Pages
-- Railway
+To run the complete local production stack, including Nginx:
 
-## Development Guidelines
+```sh
+docker compose -p innvt-local -f docker-compose.yml -f docker-compose.local.yml up -d --build --wait
+node deploy/check-local-stack.mjs
+```
 
-- Use TypeScript for type safety
-- Keep components small and focused
-- Separate 3D (canvas) and 2D (dom) components
-- Use GSAP for scroll-driven animations
-- Always clean up animations and event listeners in useEffect
-- Use refs (not React state) for high-frequency animation values
+Open [localhost:8080](http://localhost:8080). This mode uses local HTTP, requires no certificates or production env file, and binds the proxy to the loopback interface. Docker must be running; Compose 2.24.4+ is required. Stop it with:
 
-## License
+```sh
+docker compose -p innvt-local -f docker-compose.yml -f docker-compose.local.yml down
+```
 
-Copyright © 2025–2026 Innvt. All rights reserved.
+## Verification
 
----
+```sh
+npm run test:e2e:install
+npm run test:production
+npm audit --audit-level=moderate
+```
 
-**Built with passion by Innvt**
+CI runs the application checks, dependency audit, Docker stack build, and proxy smoke checks. [Testing notes](docs/testing.md) describe what those checks establish and the real-device gates.
+
+The [handover reconciliation and completion record](docs/handover-analysis.md) maps the supplied context to the current code and records the latest local verification.
+
+## Production behavior
+
+- WebGL is decorative; accessible DOM content remains available.
+- Reduced-motion and unsupported-device paths use the static visual fallback.
+- `?visual=static` forces the fallback for QA.
+- Browser back to the homepage restores the saved journey position once.
+- Desktop wheel scrolling settles near homepage section boundaries; touch, keyboard, reduced-motion, and phase routes retain native behavior. Direct fragment links honor their target.
+- The header's visual-mode control lets visitors choose animated or still visuals.
+- Sentry is optional and disabled when no public DSN is configured.
+
+## Deployment and configuration
+
+The production target is an Ubuntu VM with Docker, Nginx HTTPS, and Certbot. Follow [the deployment runbook](docs/deployment.md) for first issuance, updates, renewal, and image rollback. First-time deployment requires HTTP bootstrap before starting the HTTPS configuration.
+
+Copy `.env.production.example` to `.env.production` on the deployment host, then use `docker compose --env-file .env.production ...`. Public site and Sentry settings are passed into the build because Next.js embeds them in browser bundles. Rebuild the image after changing public settings. Pass `SENTRY_AUTH_TOKEN` as a BuildKit secret through the optional `docker-compose.sentry.yml`; keep it out of runtime env files.
+
+The design uses a black background, white foreground, champagne-gold accents, and restrained dark panels. [Architecture](docs/architecture.md) explains the scene and fallback paths.
+
+## Contributions and publication
+
+See [contributing](CONTRIBUTING.md), [security](SECURITY.md), [community standards](CODE_OF_CONDUCT.md), and [release notes](CHANGELOG.md).
+
+The source license is pending an owner decision. No open-source reuse grant is made until a license is added. `package.json` remains `private: true` to prevent accidental npm publication; that flag does not control GitHub repository visibility. Private server code, credentials, and unrelated internal operations belong outside this website repository.
+
+Copyright © 2025–2026 Innvt. All rights reserved pending the license decision.

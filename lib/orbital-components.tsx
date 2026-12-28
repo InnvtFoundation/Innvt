@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useMemo, useEffect, type MutableRefObject } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useSceneFrame, useSceneDetail } from '@/components/scenes/SceneRuntime';
 import * as THREE from 'three';
 import { NOISE_GLSL } from '@/lib/shaders/noise.glsl';
 
@@ -100,9 +100,10 @@ export function OrbitTrail({ config, index, opacityRef, color = '#cc1100' }: {
   color?: string;
 }) {
   const meshRef = useRef<THREE.Mesh>(null);
+  const { orbitSegments } = useSceneDetail();
 
   const { geometry, material } = useMemo(() => {
-    const { geometry } = createEllipticalTube(config, 0.04, 128, 8);
+    const { geometry } = createEllipticalTube(config, 0.04, orbitSegments, 8);
     const material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -143,7 +144,7 @@ export function OrbitTrail({ config, index, opacityRef, color = '#cc1100' }: {
       `,
     });
     return { geometry, material };
-  }, [config, color]);
+  }, [config, color, orbitSegments]);
 
   useEffect(() => {
     return () => {
@@ -152,7 +153,7 @@ export function OrbitTrail({ config, index, opacityRef, color = '#cc1100' }: {
     };
   }, [geometry, material]);
 
-  useFrame((state) => {
+  useSceneFrame((state) => {
     const time = state.clock.elapsedTime;
     const angle = ((time * config.speed + index * 1.2) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
     material.uniforms.uElectronAngle.value = angle;
@@ -170,6 +171,7 @@ export function ProceduralElectron({ config, index, opacityRef }: {
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const sphereMatRef = useRef<THREE.ShaderMaterial>(null);
+  const { electronDetail } = useSceneDetail();
   const coronaRef = useRef<THREE.Mesh>(null);
   const coronaMatRef = useRef<THREE.ShaderMaterial>(null);
 
@@ -183,7 +185,7 @@ export function ProceduralElectron({ config, index, opacityRef }: {
     uOpacity: { value: 1 },
   }), []);
 
-  useFrame((state) => {
+  useSceneFrame((state) => {
     if (!groupRef.current) return;
     const time = state.clock.elapsedTime;
     const angle = ((time * config.speed + index * 1.2) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
@@ -206,7 +208,7 @@ export function ProceduralElectron({ config, index, opacityRef }: {
   return (
     <group ref={groupRef}>
       <mesh>
-        <icosahedronGeometry args={[0.1, 16]} />
+        <icosahedronGeometry args={[0.1, electronDetail]} />
         <shaderMaterial
           ref={sphereMatRef}
           transparent
@@ -302,14 +304,15 @@ export function OrbitPath({ config, opacityRef, color = '#cc1100' }: {
   opacityRef: MutableRefObject<number>;
   color?: string;
 }) {
+  const { orbitSegments } = useSceneDetail();
   const points = useMemo(() => {
     const curve = new EllipseCurve3D(config.a, config.b, config.tiltX, config.tiltY, config.tiltZ);
     const pts: THREE.Vector3[] = [];
-    for (let i = 0; i <= 128; i++) {
-      pts.push(curve.getPoint(i / 128));
+    for (let i = 0; i <= orbitSegments; i++) {
+      pts.push(curve.getPoint(i / orbitSegments));
     }
     return pts;
-  }, [config]);
+  }, [config, orbitSegments]);
 
   const lineGeometry = useMemo(() => {
     const geom = new THREE.BufferGeometry().setFromPoints(points);
@@ -336,7 +339,7 @@ export function OrbitPath({ config, opacityRef, color = '#cc1100' }: {
     };
   }, [lineGeometry, lineObj]);
 
-  useFrame(() => {
+  useSceneFrame(() => {
     if (lineObj.material instanceof THREE.LineBasicMaterial) {
       lineObj.material.opacity = opacityRef.current * 0.07;
     }

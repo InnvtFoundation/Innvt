@@ -1,0 +1,10 @@
+# Optional source-map upload: SENTRY_AUTH_TOKEN must be provided by the host.
+services:
+  web:
+    build:
+      secrets:
+        - sentry_auth_token
+
+secrets:
+  sentry_auth_token:
+    environment: SENTRY_AUTH_TOKEN

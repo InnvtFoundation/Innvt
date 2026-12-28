@@ -19,8 +19,6 @@ export enum ScaleLevel {
  */
 export interface SceneProps {
   particleCount: number;
-  isActive: boolean;
   transitionProgress?: number;
 }
-
 

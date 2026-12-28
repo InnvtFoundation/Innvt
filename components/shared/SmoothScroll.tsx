@@ -1,14 +1,33 @@
 'use client';
 
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useRef, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { HOME_SCROLL_STORAGE_KEY } from '@/lib/scroll-keys';
+import { readScrollPosition, writeSessionValue } from '@/lib/browser-storage';
+import { rememberHomeScroll } from '@/lib/home-scroll';
+import { useReducedMotion } from '@/components/shared/useReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SCROLL_STORAGE_KEY = 'innvt-scroll-pos:';
+const pointerQuery = '(pointer: fine)';
+function subscribePointer(callback: () => void) {
+  const media = window.matchMedia(pointerQuery);
+  media.addEventListener('change', callback);
+  return () => media.removeEventListener('change', callback);
+}
+
+function hashPosition(): number | null {
+  if (!window.location.hash) return null;
+  try {
+    const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    return target ? target.getBoundingClientRect().top + window.scrollY : null;
+  } catch {
+    return null;
+  }
+}
 
 interface SmoothScrollProps {
   children: ReactNode;
@@ -16,70 +35,111 @@ interface SmoothScrollProps {
 
 export default function SmoothScroll({ children }: SmoothScrollProps) {
   const pathname = usePathname();
+  const reducedMotion = useReducedMotion();
+  const finePointer = useSyncExternalStore(
+    subscribePointer,
+    () => window.matchMedia(pointerQuery).matches,
+    () => false,
+  );
+  const previousPath = useRef<string | null>(null);
+  const popNavigation = useRef<{ path: string; homeScroll: number } | null>(null);
+  const pendingEntry = useRef<{ path: string; position: number } | null>(null);
 
   useEffect(() => {
-    // Initialize Lenis smooth scroll
-    const lenis = new Lenis({
-      duration: 0.8,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 0.8,
-      touchMultiplier: 2,
-      infinite: false,
-    });
+    const previousRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
 
-    // Expose globally so other components can stop/start during snaps
+    const markPopNavigation = () => {
+      // Capture before Next.js applies its route-entry scroll behavior.
+      popNavigation.current = {
+        path: window.location.pathname,
+        homeScroll: readScrollPosition(HOME_SCROLL_STORAGE_KEY),
+      };
+    };
+    window.addEventListener('popstate', markPopNavigation);
+    window.addEventListener('pagehide', rememberHomeScroll);
+
+    return () => {
+      window.history.scrollRestoration = previousRestoration;
+      window.removeEventListener('popstate', markPopNavigation);
+      window.removeEventListener('pagehide', rememberHomeScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const enteringRoute = previousPath.current !== pathname;
+    const restoreHome = enteringRoute && pathname === '/' && popNavigation.current?.path === '/'
+      ? popNavigation.current.homeScroll
+      : null;
+    if (enteringRoute) {
+      pendingEntry.current = { path: pathname, position: restoreHome ?? hashPosition() ?? 0 };
+    }
+    previousPath.current = pathname;
+    if (enteringRoute) popNavigation.current = null;
+
+    // A preference/input change should retain the reader's current position.
+    const retainedPosition = window.scrollY;
+    const smooth = pathname === '/' && finePointer && !reducedMotion;
+    const lenis = smooth ? new Lenis({
+      duration: 0.65,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      syncTouch: false,
+      wheelMultiplier: 1,
+      infinite: false,
+      anchors: true,
+      stopInertiaOnNavigate: true,
+    }) : null;
     window.__lenis = lenis;
 
-    // Connect Lenis with GSAP ScrollTrigger
-    lenis.on('scroll', ScrollTrigger.update);
-
-    // --- Scroll position save (debounced) ---
-    let saveTimeout: ReturnType<typeof setTimeout>;
-    lenis.on('scroll', ({ scroll }: { scroll: number }) => {
-      clearTimeout(saveTimeout);
-      saveTimeout = setTimeout(() => {
-        try {
-          sessionStorage.setItem(SCROLL_STORAGE_KEY + pathname, String(scroll));
-        } catch { /* storage full or unavailable */ }
-      }, 150);
-    });
-
-    // --- Scroll position restore on mount ---
-    const saved = sessionStorage.getItem(SCROLL_STORAGE_KEY + pathname);
-    if (saved) {
-      const pos = parseFloat(saved);
-      if (pos > 0) {
-        // Restore after Lenis initializes and layout settles
-        requestAnimationFrame(() => {
-          lenis.scrollTo(pos, { immediate: true });
-          ScrollTrigger.refresh();
-        });
+    let saveTimer: ReturnType<typeof setTimeout> | undefined;
+    const savePosition = () => {
+      if (pathname === '/' && window.location.pathname === '/') {
+        writeSessionValue(HOME_SCROLL_STORAGE_KEY, String(Math.max(0, window.scrollY)));
       }
+    };
+    const onScroll = () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(savePosition, 100);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const tickerCallback = (time: number) => lenis?.raf(time * 1000);
+    // Scroll and entrance durations follow wall time even when rendering is busy,
+    // including the native mobile path where GSAP still animates the hero.
+    gsap.ticker.lagSmoothing(0);
+    if (lenis) {
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(tickerCallback);
     }
 
-    // Store reference so we can remove it on cleanup
-    const tickerCallback = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tickerCallback);
+    const entryFrame = requestAnimationFrame(() => {
+      // Keep a pending entry across hydration/preference changes that may cancel
+      // the first frame before it runs (particularly direct fragment URLs).
+      const target = pendingEntry.current?.path === pathname
+        ? pendingEntry.current.position
+        : retainedPosition;
+      if (lenis) {
+        lenis.resize();
+        lenis.scrollTo(target, { immediate: true });
+      } else {
+        window.scrollTo({ top: target, behavior: 'auto' });
+      }
+      pendingEntry.current = null;
+      ScrollTrigger.refresh();
+      window.dispatchEvent(new Event('lenis-ready'));
+    });
 
-    gsap.ticker.lagSmoothing(0);
-
-    // Notify other components that Lenis has re-initialized
-    // (e.g., ScaleJourneyManager needs to re-create ScrollTriggers)
-    window.dispatchEvent(new Event('lenis-ready'));
-
-    // Cleanup
     return () => {
-      clearTimeout(saveTimeout);
-      window.__lenis = null;
+      cancelAnimationFrame(entryFrame);
+      clearTimeout(saveTimer);
+      savePosition();
+      window.removeEventListener('scroll', onScroll);
       gsap.ticker.remove(tickerCallback);
-      lenis.destroy();
+      if (window.__lenis === lenis) window.__lenis = null;
+      lenis?.destroy();
     };
-  }, [pathname]);
+  }, [pathname, reducedMotion, finePointer]);
 
   return <>{children}</>;
 }

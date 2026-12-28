@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useMemo, type MutableRefObject } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useSceneFrame, useSceneDetail } from './SceneRuntime';
 import * as THREE from 'three';
 import { SceneProps } from './types';
 import {
@@ -32,7 +32,7 @@ function NucleusGlow({ opacityRef }: { opacityRef: MutableRefObject<number> }) {
     uOpacity: { value: 1 },
   }), []);
 
-  useFrame((state) => {
+  useSceneFrame((state) => {
     if (meshRef.current) {
       meshRef.current.quaternion.copy(state.camera.quaternion);
     }
@@ -111,13 +111,14 @@ function ProceduralNucleus({ opacityRef }: { opacityRef: MutableRefObject<number
   const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const lightRef = useRef<THREE.PointLight>(null);
+  const { nucleusDetail } = useSceneDetail();
 
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
     uOpacity: { value: 1 },
   }), []);
 
-  useFrame((state) => {
+  useSceneFrame((state) => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
       materialRef.current.uniforms.uOpacity.value = opacityRef.current;
@@ -133,7 +134,7 @@ function ProceduralNucleus({ opacityRef }: { opacityRef: MutableRefObject<number
   return (
     <group>
       <mesh ref={meshRef}>
-        <icosahedronGeometry args={[0.35, 32]} />
+        <icosahedronGeometry args={[0.35, nucleusDetail]} />
         <shaderMaterial
           ref={materialRef}
           transparent
@@ -224,7 +225,7 @@ export default function CinematicAtom({
   const opacityRef = useRef(0);
 
   const BASE_SCALE = 0.56;
-  useFrame(() => {
+  useSceneFrame(() => {
     if (!groupRef.current) return;
     const tp = transitionProgressRef ? transitionProgressRef.current : transitionProgress;
     const ntp = nextTransitionProgressRef ? nextTransitionProgressRef.current : nextTransitionProgress;
@@ -232,7 +233,7 @@ export default function CinematicAtom({
     // No shrink on exit — stay in place so molecule can morph from atom
     groupRef.current.scale.setScalar(BASE_SCALE);
     opacityRef.current = tp * Math.max(1 - ntp * 1.5, 0);
-  });
+  }, -1);
 
   return (
     <group ref={groupRef} position={[0, 2.2, 0]} scale={0.56}>
