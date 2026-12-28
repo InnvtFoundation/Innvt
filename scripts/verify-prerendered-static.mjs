@@ -137,8 +137,13 @@ function extractThemeTokens(css, blockHeaderPattern) {
 const globalsCss = await readFile(join(root, 'app', 'globals.css'), 'utf8');
 assert.ok(globalsCss.includes('@layer components'), 'app/globals.css must wrap custom component classes in @layer components');
 assert.ok(
-  !/body\s*\{[^}]*transition\s*:[^}]*background-color/i.test(globalsCss),
-  'app/globals.css must not animate body background-color across theme switches',
+  !/transition\s*:[^;]*(?:\bbackground-color\b|(?<!border-)\bcolor\b)/i.test(globalsCss),
+  'app/globals.css must not animate foreground or background colors across atomic theme switches',
+);
+const homePageTsx = await readFile(join(root, 'app', 'page.tsx'), 'utf8');
+assert.ok(
+  !homePageTsx.includes('transition-colors'),
+  'app/page.tsx must not use transition-colors on glass surfaces (use transition-[border-color] for atomic theme flips)',
 );
 
 const darkTokens = extractThemeTokens(globalsCss, /:root,\s*html\[data-theme='dark'\]\s*\{([\s\S]*?)\n\}/);

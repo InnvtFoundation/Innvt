@@ -121,7 +121,7 @@ export default function HomePage() {
               <Link
                 key={phase.slug}
                 href={phase.href}
-                className="glass-subpanel flex flex-col justify-between gap-3 p-5 no-underline transition-colors hover:border-[var(--border-glass-strong)]"
+                className="glass-subpanel flex flex-col justify-between gap-3 p-5 no-underline transition-[border-color] hover:border-[var(--border-glass-strong)]"
                 aria-label={`Explore ${phase.name}`}
               >
                 <div className="space-y-2">
