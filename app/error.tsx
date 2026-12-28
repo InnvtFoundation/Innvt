@@ -4,17 +4,37 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import * as Sentry from '@sentry/nextjs';
 
-export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  useEffect(() => { Sentry.captureException(error); }, [error]);
+export default function ErrorPage({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
 
   return (
-    <main id="main-content" tabIndex={-1} className="relative z-10 mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-24">
-      <p className="phase-kicker">Innvt · Build Beyond</p>
-      <h1 className="mt-5 text-section font-bold text-white">Something interrupted the journey.</h1>
-      <p className="mt-6 text-lg leading-8 text-foreground-secondary">Try loading this page again, or return to the beginning.</p>
-      <div className="mt-8 flex flex-wrap gap-6">
-        <button type="button" onClick={reset} className="cta-link">Try again</button>
-        <Link href="/" className="cta-link">Return to the full journey</Link>
+    <main id="main-content" tabIndex={-1} className="page-shell">
+      <div className="innvt-container py-24 md:py-32">
+        <div className="glass-panel glass-panel--strong mx-auto max-w-2xl p-8 md:p-12 space-y-5">
+          <p className="mono-kicker text-[var(--accent-prism-violet)]">
+            Runtime Recovery · Innvt
+          </p>
+          <h1 className="section-heading">Something interrupted the journey.</h1>
+          <p className="text-base leading-7 text-[var(--text-secondary)]">
+            Try loading this page again, or return to the Innvt Umbrella Home.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <button type="button" onClick={reset} className="btn-primary">
+              Try again
+            </button>
+            <Link href="/" className="btn-glass">
+              Return to the full journey
+            </Link>
+          </div>
+        </div>
       </div>
     </main>
   );

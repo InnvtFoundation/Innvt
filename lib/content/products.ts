@@ -1,0 +1,195 @@
+import { PENDING_HUMAN_INPUT, siteConfig, type LifecycleStatus, type ProductSlug } from './config';
+
+export interface UmbrellaProduct {
+  slug: ProductSlug;
+  name: string;
+  category: string;
+  shortCategory: string;
+  tagline: string;
+  shortDescription: string;
+  longDescription: string;
+  brandToken: string;
+  stackLabel: string;
+  status: LifecycleStatus;
+  portalUrl: string | null;
+  portalLabel: string;
+  legacyNote?: string;
+}
+
+export interface ExternalPartnerSpotlight {
+  ecosystem: string;
+  badge: string;
+  name: string;
+  description: string;
+  brandToken: string;
+  connectedProduct: string;
+  status: LifecycleStatus;
+}
+
+export const umbrellaProducts: UmbrellaProduct[] = [
+  {
+    slug: 'tapal',
+    name: 'Tapal',
+    category: 'Email & Communications',
+    shortCategory: 'Email & Comms',
+    tagline: 'Private, local-first email built for clarity.',
+    shortDescription: 'Local-first, private email and communications built for clarity.',
+    longDescription:
+      'Local-first, private email and communications engineered for speed, user ownership, and open interoperability.',
+    brandToken: 'var(--brand-tapal)',
+    stackLabel: 'Framework + Ava FFI',
+    status: 'Active Development',
+    portalUrl: siteConfig.productPortalUrls.tapal,
+    portalLabel: siteConfig.productPortalUrls.tapal ? 'Open Tapal Portal' : `Portal: ${PENDING_HUMAN_INPUT}`,
+    legacyNote: 'Supersedes earlier internal Innvt Drop messaging concept.',
+  },
+  {
+    slug: 'kanakkupilla',
+    name: 'Kanakkupilla',
+    category: 'Personal Wealth',
+    shortCategory: 'Personal Wealth',
+    tagline: 'Private personal finance and wealth clarity.',
+    shortDescription: 'Private personal finance, ledger clarity, and wealth stewardship.',
+    longDescription:
+      'Private personal finance, multi-currency ledger clarity, and sovereign household wealth stewardship without ad-tech surveillance.',
+    brandToken: 'var(--brand-kanakkupilla)',
+    stackLabel: 'Framework + Ava FFI',
+    status: 'Active Development',
+    portalUrl: siteConfig.productPortalUrls.kanakkupilla,
+    portalLabel: siteConfig.productPortalUrls.kanakkupilla
+      ? 'Open Kanakkupilla Portal'
+      : `Portal: ${PENDING_HUMAN_INPUT}`,
+  },
+  {
+    slug: 'aquavelle',
+    name: 'Aquavelle',
+    category: 'Water & Commerce',
+    shortCategory: 'Water & Commerce',
+    tagline: 'Clean hydration commerce and delivery operations.',
+    shortDescription: 'Sustainable hydration commerce and delivery operations.',
+    longDescription:
+      'Clean hydration commerce, logistics transparency, and sustainable water delivery operations.',
+    brandToken: 'var(--brand-aquavelle)',
+    stackLabel: 'Framework + Ava FFI',
+    status: 'Active Development',
+    portalUrl: siteConfig.productPortalUrls.aquavelle,
+    portalLabel: siteConfig.productPortalUrls.aquavelle
+      ? 'Open Aquavelle Portal'
+      : `Portal: ${PENDING_HUMAN_INPUT}`,
+  },
+  {
+    slug: 'brahmand',
+    name: 'Brahmand',
+    category: 'Omniverse Explainer',
+    shortCategory: 'Omniverse Explainer',
+    tagline: 'Explain anything in any format.',
+    shortDescription: 'Explain anything in any format — local-first adaptive learning.',
+    longDescription:
+      '“Explain anything in any format.” Local-first omniverse explainer turning complex ideas into adaptive text, visuals, diagrams, and audio.',
+    brandToken: 'var(--brand-brahmand)',
+    stackLabel: 'Framework + Ava FFI',
+    status: 'Active Development',
+    portalUrl: siteConfig.productPortalUrls.brahmand,
+    portalLabel: siteConfig.productPortalUrls.brahmand
+      ? 'Open Brahmand Portal'
+      : `Portal: ${PENDING_HUMAN_INPUT}`,
+  },
+  {
+    slug: 'rashtreeya',
+    name: 'Rashtreeya',
+    category: 'Civic & Political Literacy',
+    shortCategory: 'Civic Literacy',
+    tagline: 'Strictly non-partisan civic & political literacy.',
+    shortDescription:
+      'Strictly non-partisan civic & political literacy in 22 Indian languages.',
+    longDescription:
+      'Strictly non-partisan civic and political literacy crafted in Indian Tricolour Civic Glassmorphism — starting with India’s 22 scheduled languages and scaling globally.',
+    brandToken: 'var(--brand-rashtreeya)',
+    stackLabel: 'Framework + Ava + MemKernel',
+    status: 'Active Development',
+    portalUrl: siteConfig.productPortalUrls.rashtreeya,
+    portalLabel: siteConfig.productPortalUrls.rashtreeya
+      ? 'Open Rashtreeya Portal'
+      : `Portal: ${PENDING_HUMAN_INPUT}`,
+  },
+  {
+    slug: 'palma',
+    name: 'Palma',
+    category: 'Family & Ancestral Heritage',
+    shortCategory: 'Family & Heritage',
+    tagline: 'Connecting Generations. Uniting Families.',
+    shortDescription:
+      'Connecting Generations. Uniting Families. Trees, stories & gatherings.',
+    longDescription:
+      '“Connecting Generations. Uniting Families.” Local-first multi-generational family trees, stories, ancestral roots, milestones, and family gatherings in Heritage Nilavilakku Maroon Glass.',
+    brandToken: 'var(--brand-palma)',
+    stackLabel: 'Framework + Ava + MemKernel',
+    status: 'Active Development',
+    portalUrl: siteConfig.productPortalUrls.palma,
+    portalLabel: siteConfig.productPortalUrls.palma ? 'Open Palma Portal' : `Portal: ${PENDING_HUMAN_INPUT}`,
+    legacyNote: 'Evolves earlier Genesis Hestia family concept.',
+  },
+  {
+    slug: 'godha',
+    name: 'Godha',
+    category: 'Sports & Championships',
+    shortCategory: 'Sports & Dojos',
+    tagline: 'Achieve beyond your imagination.',
+    shortDescription:
+      'Achieve beyond your imagination. Championships + Godha Connect partner Puliyanmakkal Shotokan Karate.',
+    longDescription:
+      '“Achieve beyond your imagination.” End-to-end sports training centres, athlete development, and precision championship operations in Kinetic Championship Volt Glass, extensible to external dojos through Godha Connect.',
+    brandToken: 'var(--brand-godha)',
+    stackLabel: 'Framework + Ava + Godha Connect',
+    status: 'Active Development',
+    portalUrl: siteConfig.productPortalUrls.godha,
+    portalLabel: siteConfig.productPortalUrls.godha ? 'Open Godha Portal' : `Portal: ${PENDING_HUMAN_INPUT}`,
+    legacyNote: 'Evolves earlier Genesis Innvt Sports concept.',
+  },
+  {
+    slug: 'folium',
+    name: 'Folium',
+    category: 'Global ID & Portfolio',
+    shortCategory: 'Global ID',
+    tagline: 'Global ID & Genuine Portfolio — built on verified proof, not claims.',
+    shortDescription:
+      'Global ID & Genuine Portfolio — built on verified proof, not claims.',
+    longDescription:
+      '“Global ID & Genuine Portfolio — built on verified proof, not claims.” Cryptographic Global ID, portable verified achievement portfolio, and enterprise credentialing in Sovereign Verified Teal Glass.',
+    brandToken: 'var(--brand-folium)',
+    stackLabel: 'Framework + Ava FFI',
+    status: 'Active Development',
+    portalUrl: siteConfig.productPortalUrls.folium,
+    portalLabel: siteConfig.productPortalUrls.folium ? 'Open Folium Portal' : `Portal: ${PENDING_HUMAN_INPUT}`,
+    legacyNote: 'Evolves earlier Genesis Yggdrasil identity concept.',
+  },
+  {
+    slug: 'minister-of-state',
+    name: 'MinisterOfState',
+    category: 'Bevy Rust Governance Game',
+    shortCategory: 'Bevy Rust Game',
+    tagline: 'Bevy pure-Rust political & governance strategy simulation.',
+    shortDescription:
+      'Upcoming Bevy pure-Rust political & governance simulation linked with Rashtreeya.',
+    longDescription:
+      'Upcoming Bevy pure-Rust political and governance strategy simulation powered natively by Ava, Ava Core, and MemKernel, linked directly and indirectly with Rashtreeya under the Innvt umbrella.',
+    brandToken: 'var(--brand-minister)',
+    stackLabel: 'Bevy Pure Rust + Ava Core',
+    status: 'Upcoming',
+    portalUrl: siteConfig.productPortalUrls['minister-of-state'],
+    portalLabel: siteConfig.productPortalUrls['minister-of-state']
+      ? 'Open MinisterOfState Portal'
+      : `Portal: ${PENDING_HUMAN_INPUT}`,
+  },
+];
+
+export const godhaConnectPartner: ExternalPartnerSpotlight = {
+  ecosystem: 'Godha Connect · External Institution Ecosystem',
+  badge: 'Flagship Partner #1',
+  name: 'Puliyanmakkal Shotokan Karate',
+  description:
+    'Registered Shotokan Karate association serving as Flagship External Partner #1 connected to Godha’s multi-tenant external institution and dojo platform (Godha Connect) — demonstrating how independent sports institutions integrate cleanly with the Innvt ecosystem while owning their own public brand.',
+  brandToken: 'var(--brand-godha)',
+  connectedProduct: 'Godha',
+  status: 'Active Development',
+};

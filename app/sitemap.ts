@@ -1,19 +1,12 @@
 import type { MetadataRoute } from 'next';
-import { phases, SITE_URL } from '@/lib/site-content';
+import { publicRoutePaths, SITE_URL } from '@/lib/content/config';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
-  return [
-    {
-      url: SITE_URL,
-      lastModified: now,
-      priority: 1,
-    },
-    ...phases.map((phase) => ({
-      url: `${SITE_URL}${phase.href}`,
-      lastModified: now,
-      priority: 0.8,
-    })),
-  ];
+  return publicRoutePaths.map((path) => ({
+    url: path === '/' ? SITE_URL : `${SITE_URL}${path}`,
+    lastModified: now,
+    priority: path === '/' ? 1 : path === '/technology' || path === '/products' || path === '/vision' ? 0.9 : 0.8,
+  }));
 }

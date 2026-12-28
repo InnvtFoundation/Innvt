@@ -1,13 +1,21 @@
 'use client';
 
-import { createContext, Suspense, useContext, useEffect, useState, type ReactNode } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { detectGPUTier, getQualityPreset, isWebGLSupported, setQualityTier, type QualitySettings, type QualityTier } from '@/lib/gpu-detection';
-import type { TierResult } from 'detect-gpu';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import {
+  detectGPUTier,
+  getQualityPreset,
+  isWebGLSupported,
+  setQualityTier,
+  type LocalGPUTierResult,
+  type QualitySettings,
+  type QualityTier,
+} from '@/lib/gpu-detection';
 import { useReducedMotion } from './useReducedMotion';
+import { useVisualMode } from './VisualModeProvider';
 
 interface GPUDetectionContextValue {
-  gpuTier: TierResult | null;
+  gpuTier: LocalGPUTierResult | null;
   qualitySettings: QualitySettings | null;
   isLoading: boolean;
   use2DFallback: boolean;
@@ -21,35 +29,38 @@ export function useGPUDetection() {
   return context;
 }
 
-function VisualModeObserver({ onChange }: { onChange: (mode: string | null) => void }) {
-  const params = useSearchParams();
-  const mode = params.get('visual');
-  useEffect(() => onChange(mode), [mode, onChange]);
-  return null;
-}
-
 export function GPUDetectionProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [visualMode, setVisualMode] = useState<string | null>(null);
   const reducedMotion = useReducedMotion();
+  const { mode, effectiveStatic } = useVisualMode();
   const [state, setState] = useState<GPUDetectionContextValue>({
-    gpuTier: null, qualitySettings: null, isLoading: true, use2DFallback: false,
+    gpuTier: null,
+    qualitySettings: null,
+    isLoading: true,
+    use2DFallback: false,
   });
 
   useEffect(() => {
     let cancelled = false;
-    const apply = (gpuTier: TierResult, qualitySettings: QualitySettings) => {
-      if (!cancelled) setState({ gpuTier, qualitySettings, isLoading: false, use2DFallback: qualitySettings.use2DFallback });
+    const apply = (gpuTier: LocalGPUTierResult, qualitySettings: QualitySettings) => {
+      if (!cancelled) {
+        setState({
+          gpuTier,
+          qualitySettings,
+          isLoading: false,
+          use2DFallback: qualitySettings.use2DFallback,
+        });
+      }
     };
+
     async function initialize() {
       if (pathname !== '/') return;
-      if (reducedMotion || visualMode === 'static') {
+      if (effectiveStatic) {
         apply({ tier: 0, type: 'FALLBACK' }, getQualityPreset(0));
         return;
       }
-      // Explicit QA mode exercises the renderer even on software GPUs.
-      if (visualMode === 'webgl') {
-        const tier = isWebGLSupported() ? 1 : 0;
+      if (mode === 'webgl') {
+        const tier: QualityTier = isWebGLSupported() ? 1 : 0;
         setQualityTier(tier);
         apply({ tier, type: 'FALLBACK', gpu: 'qa-webgl' }, getQualityPreset(tier));
         return;
@@ -61,9 +72,12 @@ export function GPUDetectionProvider({ children }: { children: ReactNode }) {
         apply({ tier: 0, type: 'FALLBACK' }, getQualityPreset(0));
       }
     }
+
     void initialize();
-    return () => { cancelled = true; };
-  }, [pathname, reducedMotion, visualMode]);
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname, effectiveStatic, mode, reducedMotion]);
 
   useEffect(() => {
     const adjusted = (event: Event) => {
@@ -71,17 +85,30 @@ export function GPUDetectionProvider({ children }: { children: ReactNode }) {
       if (typeof tier !== 'number' || !Number.isInteger(tier) || tier < 0 || tier > 3) return;
       const qualitySettings = getQualityPreset(tier as QualityTier);
       setQualityTier(tier as QualityTier);
-      setState(previous => ({ ...previous, qualitySettings, use2DFallback: qualitySettings.use2DFallback, isLoading: false }));
+      setState((previous) => ({
+        ...previous,
+        qualitySettings,
+        use2DFallback: qualitySettings.use2DFallback,
+        isLoading: false,
+      }));
     };
     window.addEventListener('quality-adjusted', adjusted);
     return () => window.removeEventListener('quality-adjusted', adjusted);
   }, []);
 
-  // These modes take effect on the same render as navigation or a preference change.
-  const forceStatic = reducedMotion || visualMode === 'static';
   return (
-    <GPUDetectionContext.Provider value={forceStatic ? { ...state, qualitySettings: getQualityPreset(0), use2DFallback: true, isLoading: false } : state}>
-      <Suspense fallback={null}><VisualModeObserver onChange={setVisualMode} /></Suspense>
+    <GPUDetectionContext.Provider
+      value={
+        effectiveStatic
+          ? {
+              ...state,
+              qualitySettings: getQualityPreset(0),
+              use2DFallback: true,
+              isLoading: false,
+            }
+          : state
+      }
+    >
       {children}
     </GPUDetectionContext.Provider>
   );

@@ -1,13 +1,19 @@
 /**
- * GPU Detection and Quality Tier System
- * 
- * Uses detect-gpu to classify device capabilities into tiers (0-3)
- * and provides quality settings for each tier.
+ * 100% Local Zero-CDN GPU Detection & Quality Tier System.
+ *
+ * Replaces third-party benchmark CDN requests (unpkg.com) with a local WebGL2
+ * capability + hardware heuristic probe so zero visitor IPs or network requests
+ * ever leave first-party origins.
  */
 
-import { getGPUTier, TierResult } from 'detect-gpu';
-
 export type QualityTier = 0 | 1 | 2 | 3;
+
+export interface LocalGPUTierResult {
+  tier: QualityTier;
+  type: 'LOCAL_PROBE' | 'WEBGL_UNSUPPORTED' | 'FALLBACK';
+  gpu?: string;
+  fps?: number;
+}
 
 export interface QualitySettings {
   tier: QualityTier;
@@ -19,7 +25,7 @@ export interface QualitySettings {
     galactic: number;
     cosmic: number;
   };
-  atomCount: number;  // Number of atoms for multi-atom atomic scene
+  atomCount: number;
   postProcessing: boolean;
   shadowQuality: 'none' | 'low' | 'medium' | 'high';
   particleSize: 'small' | 'medium' | 'large';
@@ -31,11 +37,7 @@ export interface QualitySettings {
   shaderComplexity: 'low' | 'medium' | 'high';
 }
 
-/**
- * Quality settings for each GPU tier
- */
 const QUALITY_PRESETS: Record<QualityTier, QualitySettings> = {
-  // Tier 0: Fallback (no WebGL or very low-end)
   0: {
     tier: 0,
     particleCount: {
@@ -46,7 +48,7 @@ const QUALITY_PRESETS: Record<QualityTier, QualitySettings> = {
       galactic: 0,
       cosmic: 0,
     },
-    atomCount: 0,  // No atoms for fallback
+    atomCount: 0,
     postProcessing: false,
     shadowQuality: 'none',
     particleSize: 'small',
@@ -57,19 +59,17 @@ const QUALITY_PRESETS: Record<QualityTier, QualitySettings> = {
     enableGlow: false,
     shaderComplexity: 'low',
   },
-
-  // Tier 1: Low-end (15-30 FPS target)
   1: {
     tier: 1,
     particleCount: {
-      quantum: 15000,      // Increased by 5000 more (was 10000)
+      quantum: 12000,
       atomic: 10,
       molecular: 100,
       solar: 10,
       galactic: 10000,
       cosmic: 5000,
     },
-    atomCount: 75,  // 50-100 range for Tier 1
+    atomCount: 75,
     postProcessing: false,
     shadowQuality: 'none',
     particleSize: 'small',
@@ -80,19 +80,17 @@ const QUALITY_PRESETS: Record<QualityTier, QualitySettings> = {
     enableGlow: true,
     shaderComplexity: 'low',
   },
-
-  // Tier 2: Mid-range (30-60 FPS target)
   2: {
     tier: 2,
     particleCount: {
-      quantum: 40000,      // Increased by 5000 more (was 35000)
+      quantum: 32000,
       atomic: 10,
       molecular: 200,
       solar: 15,
-      galactic: 50000,
-      cosmic: 30000,
+      galactic: 40000,
+      cosmic: 24000,
     },
-    atomCount: 250,  // 200-300 range for Tier 2
+    atomCount: 220,
     postProcessing: false,
     shadowQuality: 'low',
     particleSize: 'medium',
@@ -103,19 +101,17 @@ const QUALITY_PRESETS: Record<QualityTier, QualitySettings> = {
     enableGlow: true,
     shaderComplexity: 'medium',
   },
-
-  // Tier 3: High-end (60+ FPS target)
   3: {
     tier: 3,
     particleCount: {
-      quantum: 50000,
+      quantum: 45000,
       atomic: 10,
-      molecular: 500,
+      molecular: 400,
       solar: 20,
-      galactic: 100000,
-      cosmic: 50000,
+      galactic: 80000,
+      cosmic: 40000,
     },
-    atomCount: 750,  // 500-1,000 range for Tier 3
+    atomCount: 600,
     postProcessing: true,
     shadowQuality: 'high',
     particleSize: 'large',
@@ -132,90 +128,9 @@ export function getQualityPreset(tier: QualityTier): QualitySettings {
   return QUALITY_PRESETS[tier];
 }
 
-/**
- * Cached GPU tier result to avoid multiple detections
- */
-let cachedGPUTier: TierResult | null = null;
+let cachedGPUTier: LocalGPUTierResult | null = null;
 let cachedQualitySettings: QualitySettings | null = null;
-let detectionPromise: Promise<{ gpuTier: TierResult; qualitySettings: QualitySettings }> | null = null;
 let webGL2Supported: boolean | null = null;
-
-/**
- * Detect GPU tier and return quality settings
- */
-export async function detectGPUTier(): Promise<{
-  gpuTier: TierResult;
-  qualitySettings: QualitySettings;
-}> {
-  // Return cached result if available
-  if (cachedGPUTier && cachedQualitySettings) {
-    return {
-      gpuTier: cachedGPUTier,
-      qualitySettings: cachedQualitySettings,
-    };
-  }
-
-  if (detectionPromise) return detectionPromise;
-  detectionPromise = (async () => {
-    const context = createWebGL2Context();
-    let timeout: ReturnType<typeof setTimeout> | undefined;
-    let gpuTier: TierResult;
-    if (!context) {
-      gpuTier = { tier: 0, type: 'WEBGL_UNSUPPORTED' };
-    } else {
-      try {
-        gpuTier = await Promise.race([
-          getGPUTier({ glContext: context }),
-          new Promise<never>((_, reject) => {
-            timeout = setTimeout(() => reject(new Error('GPU benchmark timeout')), 6000);
-          }),
-        ]);
-      } catch {
-        // Benchmark data is optional: a verified WebGL2 device can use low quality offline.
-        gpuTier = { tier: 1, type: 'FALLBACK', fps: 30 };
-      } finally {
-        clearTimeout(timeout);
-        releaseContext(context);
-      }
-    }
-    const tier = Math.min(3, Math.max(0, gpuTier.tier)) as QualityTier;
-    cachedGPUTier = gpuTier;
-    cachedQualitySettings = QUALITY_PRESETS[tier];
-    return { gpuTier, qualitySettings: cachedQualitySettings };
-  })();
-  return detectionPromise;
-}
-
-/**
- * Get cached quality settings (must call detectGPUTier first)
- */
-export function getQualitySettings(): QualitySettings {
-  if (!cachedQualitySettings) {
-    console.warn('⚠️ Quality settings not initialized. Using Tier 1 fallback.');
-    return QUALITY_PRESETS[1];
-  }
-  return cachedQualitySettings;
-}
-
-/**
- * Override quality settings (for testing or manual adjustment)
- */
-export function setQualityTier(tier: QualityTier): void {
-  cachedQualitySettings = QUALITY_PRESETS[tier];
-  if (process.env.NODE_ENV === 'development') {
-    console.log(`🎮 Quality tier manually set to: ${tier}`);
-  }
-}
-
-/**
- * Check if WebGL is supported
- */
-export function isWebGLSupported(): boolean {
-  if (webGL2Supported !== null) return webGL2Supported;
-  const context = createWebGL2Context();
-  if (context) releaseContext(context);
-  return webGL2Supported === true;
-}
 
 function createWebGL2Context(): WebGL2RenderingContext | null {
   try {
@@ -234,9 +149,73 @@ function releaseContext(context: WebGL2RenderingContext) {
   context.getExtension('WEBGL_lose_context')?.loseContext();
 }
 
-/**
- * Check if 2D fallback should be used
- */
+function classifyLocalGPU(context: WebGL2RenderingContext): LocalGPUTierResult {
+  const debugInfo = context.getExtension('WEBGL_debug_renderer_info');
+  const renderer = debugInfo
+    ? String(context.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || '')
+    : String(context.getParameter(context.RENDERER) || '');
+  const lower = renderer.toLowerCase();
+
+  // Software renderers use the lightweight Tier 0 static experience by default
+  // (QA can still opt in explicitly via ?visual=webgl).
+  if (/swiftshader|llvmpipe|software|microsoft basic render/.test(lower)) {
+    return { tier: 0, type: 'FALLBACK', gpu: renderer || 'software' };
+  }
+
+  const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
+  const maxTextureSize = Number(context.getParameter(context.MAX_TEXTURE_SIZE) || 4096);
+  const isDiscreteOrAppleSilicon =
+    /apple m|apple gpu|rtx|radeon rx|radeon pro|geforce|arc|adreno 7|mali-g7/.test(lower);
+
+  if (isDiscreteOrAppleSilicon && cores >= 8 && maxTextureSize >= 8192) {
+    return { tier: 3, type: 'LOCAL_PROBE', gpu: renderer, fps: 60 };
+  }
+  if (cores >= 4 && maxTextureSize >= 4096) {
+    return { tier: 2, type: 'LOCAL_PROBE', gpu: renderer || 'webgl2', fps: 60 };
+  }
+  return { tier: 1, type: 'LOCAL_PROBE', gpu: renderer || 'webgl2-low', fps: 30 };
+}
+
+export async function detectGPUTier(): Promise<{
+  gpuTier: LocalGPUTierResult;
+  qualitySettings: QualitySettings;
+}> {
+  if (cachedGPUTier && cachedQualitySettings) {
+    return { gpuTier: cachedGPUTier, qualitySettings: cachedQualitySettings };
+  }
+
+  const context = createWebGL2Context();
+  let gpuTier: LocalGPUTierResult;
+  if (!context) {
+    gpuTier = { tier: 0, type: 'WEBGL_UNSUPPORTED' };
+  } else {
+    try {
+      gpuTier = classifyLocalGPU(context);
+    } finally {
+      releaseContext(context);
+    }
+  }
+
+  cachedGPUTier = gpuTier;
+  cachedQualitySettings = QUALITY_PRESETS[gpuTier.tier];
+  return { gpuTier, qualitySettings: cachedQualitySettings };
+}
+
+export function getQualitySettings(): QualitySettings {
+  return cachedQualitySettings ?? QUALITY_PRESETS[1];
+}
+
+export function setQualityTier(tier: QualityTier): void {
+  cachedQualitySettings = QUALITY_PRESETS[tier];
+}
+
+export function isWebGLSupported(): boolean {
+  if (webGL2Supported !== null) return webGL2Supported;
+  const context = createWebGL2Context();
+  if (context) releaseContext(context);
+  return webGL2Supported === true;
+}
+
 export function shouldUse2DFallback(): boolean {
   const settings = getQualitySettings();
   return settings.use2DFallback || !isWebGLSupported();

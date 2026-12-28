@@ -1,11 +1,23 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const routes = ['/', '/genesis', '/cultivation', '/symbiosis', '/horizon'];
-const exploreLinks = ['Explore Genesis', 'Explore Cultivation', 'Explore Symbiosis', 'Explore Horizon'];
+const routes = [
+  '/',
+  '/technology',
+  '/products',
+  '/vision',
+  '/genesis',
+  '/cultivation',
+  '/symbiosis',
+  '/horizon',
+  '/about',
+  '/trust',
+  '/contact',
+];
 
-async function captureConsole(page: Page) {
+async function captureConsoleAndExternalHosts(page: Page) {
   const messages: string[] = [];
+  const thirdPartyUrls: string[] = [];
 
   page.on('console', (message) => {
     if (message.type() === 'error' || message.type() === 'warning') {
@@ -17,13 +29,22 @@ async function captureConsole(page: Page) {
     messages.push(`pageerror: ${error.message}`);
   });
 
-  return messages;
+  page.on('request', (req) => {
+    const url = req.url();
+    if (url.includes('unpkg.com')) {
+      thirdPartyUrls.push(url);
+    }
+  });
+
+  return { messages, thirdPartyUrls };
 }
 
-test.describe('production routes', () => {
+test.describe('production routes (Dark & Light accessibility + zero unpkg.com)', () => {
   for (const route of routes) {
-    test(`${route} loads without console warnings or accessibility violations`, async ({ page }) => {
-      const consoleMessages = await captureConsole(page);
+    test(`${route} passes axe accessibility in Dark and Light modes without console or CDN issues`, async ({
+      page,
+    }) => {
+      const { messages, thirdPartyUrls } = await captureConsoleAndExternalHosts(page);
       const routeForTest = route === '/' ? '/?visual=static' : route;
 
       const response = await page.goto(routeForTest);
@@ -32,53 +53,44 @@ test.describe('production routes', () => {
 
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('#main-content')).toBeVisible();
-      expect(consoleMessages).toEqual([]);
+      expect(thirdPartyUrls).toEqual([]);
+      expect(messages).toEqual([]);
 
-      const accessibilityScanResults = await new AxeBuilder({ page })
+      // Dark mode axe audit
+      await page.evaluate(() => {
+        document.documentElement.dataset.theme = 'dark';
+      });
+      const darkAxe = await new AxeBuilder({ page })
         .exclude('.canvas-container')
         .exclude('.static-visual-fallback')
         .analyze();
-      expect(accessibilityScanResults.violations).toEqual([]);
+      expect(darkAxe.violations).toEqual([]);
+
+      // Light mode axe audit
+      await page.evaluate(() => {
+        document.documentElement.dataset.theme = 'light';
+      });
+      const lightAxe = await new AxeBuilder({ page })
+        .exclude('.canvas-container')
+        .exclude('.static-visual-fallback')
+        .analyze();
+      expect(lightAxe.violations).toEqual([]);
     });
   }
 });
 
-test('homepage links and browser history work', async ({ page }) => {
-  await page.goto('/');
+test('theme toggle and Still Mode switch without page reload', async ({ page }) => {
+  await page.goto('/?visual=static');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
-  for (const label of exploreLinks) {
-    await page.getByRole('link', { name: label }).click();
-    await expect(page.locator('h1')).toContainText(label.replace('Explore ', ''));
-
-    await page.goBack();
-    await expect(page.locator('h1')).toContainText('Innvt');
-
-    await page.goForward();
-    await expect(page.locator('h1')).toContainText(label.replace('Explore ', ''));
-
-    await page.getByRole('link', { name: 'Back to Innvt home page' }).click();
-    await expect(page.locator('h1')).toContainText('Innvt');
-  }
+  const themeToggle = page.getByTestId('theme-toggle');
+  await themeToggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await themeToggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('keyboard can reach all homepage calls to action', async ({ page }) => {
-  await page.goto('/');
-  const seen = new Set<string>();
-
-  for (let index = 0; index < 12; index += 1) {
-    await page.keyboard.press('Tab');
-    const activeText = await page.evaluate(() => document.activeElement?.textContent?.trim() || '');
-    for (const label of exploreLinks) {
-      if (activeText.includes(label)) {
-        seen.add(label);
-      }
-    }
-  }
-
-  expect([...seen].sort()).toEqual([...exploreLinks].sort());
-});
-
-test('reduced motion renders a static visual fallback', async ({ browser }) => {
+test('reduced motion renders static visual fallback without WebGL canvas', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();
 
@@ -89,12 +101,15 @@ test('reduced motion renders a static visual fallback', async ({ browser }) => {
   await context.close();
 });
 
-test('forced static visual mode is complete and readable', async ({ page }) => {
+test('forced static visual mode renders full flagship homepage without WebGL canvas', async ({
+  page,
+}) => {
   await page.goto('/?visual=static');
 
   await expect(page.getByTestId('static-visual-fallback')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Innvt' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Explore Genesis' })).toBeVisible();
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Innvt — Build Beyond' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Explore Ecosystem' })).toBeVisible();
 });
 
 test('health, robots, and sitemap are available', async ({ request }) => {

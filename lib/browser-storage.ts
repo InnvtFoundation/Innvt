@@ -1,34 +1,44 @@
 // Storage can be unavailable in private browsing or when site data is blocked.
-// Keep navigation functional and retain a best-effort copy for this page session.
-const memory = new Map<string, string>();
+const memorySession = new Map<string, string>();
+const memoryLocal = new Map<string, string>();
 
 export function readSessionValue(key: string): string | null {
   try {
-    return window.sessionStorage.getItem(key) ?? memory.get(key) ?? null;
+    return window.sessionStorage.getItem(key) ?? memorySession.get(key) ?? null;
   } catch {
-    return memory.get(key) ?? null;
+    return memorySession.get(key) ?? null;
   }
 }
 
 export function writeSessionValue(key: string, value: string): void {
-  memory.set(key, value);
+  memorySession.set(key, value);
   try {
     window.sessionStorage.setItem(key, value);
   } catch {
-    // A blocked storage API must not interrupt links or scroll restoration.
+    // Keep the in-memory copy for in-app navigation when browser storage is blocked.
   }
 }
 
-export function removeSessionValue(key: string): void {
-  memory.delete(key);
+export function readLocalValue(key: string): string | null {
   try {
-    window.sessionStorage.removeItem(key);
+    return window.localStorage.getItem(key) ?? memoryLocal.get(key) ?? null;
   } catch {
-    // The in-memory copy has already been cleared.
+    return memoryLocal.get(key) ?? null;
+  }
+}
+
+export function writeLocalValue(key: string, value: string): void {
+  memoryLocal.set(key, value);
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Keep the in-memory copy when browser storage is blocked.
   }
 }
 
 export function readScrollPosition(key: string): number {
-  const position = Number(readSessionValue(key));
-  return Number.isFinite(position) && position >= 0 ? position : 0;
+  const raw = readSessionValue(key);
+  if (!raw) return 0;
+  const parsed = Number.parseFloat(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 }

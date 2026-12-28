@@ -1,4 +1,6 @@
-import type { PhaseProject } from '@/lib/site-content';
+import type { CSSProperties } from 'react';
+import StatusPill from '@/components/dom/StatusPill';
+import type { PhaseProject } from '@/lib/content/vision';
 
 interface ProjectCardProps {
   project: PhaseProject;
@@ -6,25 +8,42 @@ interface ProjectCardProps {
 
 export default function ProjectCard({ project }: ProjectCardProps) {
   return (
-    <article className="project-card">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h3 className="text-2xl font-semibold text-white">{project.name}</h3>
-        <span className="status-pill">{project.status}</span>
+    <article
+      className="glass-card justify-between gap-4"
+      style={
+        project.accentToken
+          ? ({ '--card-accent': project.accentToken } as CSSProperties)
+          : undefined
+      }
+    >
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h3 className="text-xl font-bold text-[var(--text-primary)]">{project.name}</h3>
+          <StatusPill status={project.lifecycle} label={project.status} />
+        </div>
+        <p className="text-base font-medium text-[var(--text-primary)]">{project.description}</p>
+        <p className="text-sm leading-6 text-[var(--text-secondary)]">{project.details}</p>
       </div>
-      <p className="mt-4 text-lg text-foreground-secondary">{project.description}</p>
-      <p className="mt-5 leading-7 text-foreground-tertiary">{project.details}</p>
-      <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${project.name} focus areas`}>
-        {project.tags.map((tag) => (
-          <li key={tag} className="tag-pill">
-            {tag}
-          </li>
-        ))}
-      </ul>
-      {project.reference && (
-        <a href={project.reference.href} className="mt-5 inline-block text-sm text-accent-light underline">
-          {project.reference.label}
-        </a>
-      )}
+
+      <div className="space-y-3 pt-1">
+        <ul className="flex flex-wrap gap-2" aria-label={`${project.name} focus areas`}>
+          {project.tags.map((tag) => (
+            <li key={tag} className="tag-pill">
+              {tag}
+            </li>
+          ))}
+        </ul>
+        {project.reference && (
+          <a
+            href={project.reference.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block text-sm font-medium text-[var(--accent-corporate-gold)] underline"
+          >
+            {project.reference.label}
+          </a>
+        )}
+      </div>
     </article>
   );
 }

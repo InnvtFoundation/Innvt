@@ -2,8 +2,6 @@
 
 import { useRef, useEffect } from 'react';
 import { useThree, useFrame } from '@react-three/fiber';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import type { QualitySettings } from '@/lib/gpu-detection';
 import { getJourneyState, type JourneySections } from '@/lib/journey-state';
@@ -14,15 +12,19 @@ import MolecularNetwork from './MolecularNetwork';
 import OrbitalHarmony from './OrbitalHarmony';
 import GalacticExpanse from './GalacticExpanse';
 
-gsap.registerPlugin(ScrollTrigger);
-
 interface ScaleJourneyManagerProps {
   qualitySettings: QualitySettings;
   enableTransitions?: boolean;
 }
 
-/** Position-derived crossfades keep native scrolling, jumps and history in sync. */
-export function ScaleJourneyManager({ qualitySettings, enableTransitions = true }: ScaleJourneyManagerProps) {
+/**
+ * Position-derived ambient cosmic crossfades synced natively to window.scrollY
+ * (zero GSAP ScrollTrigger or wheel-hijacking dependency).
+ */
+export function ScaleJourneyManager({
+  qualitySettings,
+  enableTransitions = true,
+}: ScaleJourneyManagerProps) {
   const { camera, gl } = useThree();
   const quantumGroupRef = useRef<THREE.Group>(null);
   const atomicGroupRef = useRef<THREE.Group>(null);
@@ -53,15 +55,26 @@ export function ScaleJourneyManager({ qualitySettings, enableTransitions = true 
 
     let sections: JourneySections | null = null;
     const measure = () => {
-      const ids = { hero: 'hero', evolution: 'evolution', molecular: 'phase-2', solar: 'phase-3', galactic: 'phase-4', belief: 'belief-section' };
+      const ids: Record<keyof JourneySections, string> = {
+        hero: 'hero',
+        evolution: 'substrate',
+        molecular: 'products',
+        solar: 'vision-arc',
+        galactic: 'belief-section',
+        belief: 'belief-section',
+      };
       const measured: Partial<JourneySections> = {};
       for (const [key, id] of Object.entries(ids)) {
         const element = document.getElementById(id);
         if (!element) return;
-        measured[key as keyof JourneySections] = { top: element.offsetTop, height: element.offsetHeight };
+        measured[key as keyof JourneySections] = {
+          top: element.offsetTop,
+          height: element.offsetHeight,
+        };
       }
       sections = measured as JourneySections;
     };
+
     const update = () => {
       if (!sections) return;
       const state = getJourneyState(window.scrollY, window.innerHeight, sections);
@@ -76,26 +89,24 @@ export function ScaleJourneyManager({ qualitySettings, enableTransitions = true 
       galacticNextRef.current = state.treeMorph;
       cameraZRef.current = state.cameraZ;
     };
+
     measure();
     update();
-    const trigger = ScrollTrigger.create({
-      id: 'scale-journey',
-      start: 0,
-      end: 'max',
-      onUpdate: update,
-      onRefresh: () => { measure(); update(); },
-    });
-    const ready = () => trigger.refresh();
-    window.addEventListener('lenis-ready', ready);
+
+    const onResize = () => {
+      measure();
+      update();
+    };
     window.addEventListener('scroll', update, { passive: true });
-    const observer = new ResizeObserver(() => trigger.refresh());
-    const content = document.querySelector('.content-wrapper');
+    window.addEventListener('resize', onResize, { passive: true });
+    const observer = new ResizeObserver(onResize);
+    const content = document.getElementById('main-content');
     if (content) observer.observe(content);
+
     return () => {
-      trigger.kill();
       observer.disconnect();
       window.removeEventListener('scroll', update);
-      window.removeEventListener('lenis-ready', ready);
+      window.removeEventListener('resize', onResize);
     };
   }, [enableTransitions, gl, qualitySettings]);
 
@@ -106,6 +117,7 @@ export function ScaleJourneyManager({ qualitySettings, enableTransitions = true 
     molecularVisible.current = molecularTransRef.current > 0 && molecularNextRef.current < 1;
     solarVisible.current = solarTransRef.current > 0 && solarNextRef.current < 1;
     galacticVisible.current = galacticTransRef.current > 0;
+
     const groups = [
       ['quantum', quantumGroupRef, quantumVisible],
       ['atomic', atomicGroupRef, atomicVisible],
@@ -113,38 +125,64 @@ export function ScaleJourneyManager({ qualitySettings, enableTransitions = true 
       ['solar', solarGroupRef, solarVisible],
       ['galactic', galacticGroupRef, galacticVisible],
     ] as const;
+
     for (const [, group, visible] of groups) {
       if (group.current) group.current.visible = visible.current;
     }
-    const activeScenes = groups.filter(([, , visible]) => visible.current).map(([name]) => name).join(',');
-    if (gl.domElement.dataset.activeScenes !== activeScenes) gl.domElement.dataset.activeScenes = activeScenes;
+
+    const activeScenes = groups
+      .filter(([, , visible]) => visible.current)
+      .map(([name]) => name)
+      .join(',');
+    if (gl.domElement.dataset.activeScenes !== activeScenes) {
+      gl.domElement.dataset.activeScenes = activeScenes;
+    }
   }, -2);
 
   return (
     <>
       <group ref={quantumGroupRef} name="quantum">
         <SceneRuntimeProvider visible={quantumVisible} quality={qualitySettings}>
-          <QuantumField particleCount={qualitySettings.particleCount.quantum} transitionProgressRef={quantumMorphRef} />
+          <QuantumField
+            particleCount={qualitySettings.particleCount.quantum}
+            transitionProgressRef={quantumMorphRef}
+          />
         </SceneRuntimeProvider>
       </group>
       <group ref={atomicGroupRef} name="atomic" visible={false}>
         <SceneRuntimeProvider visible={atomicVisible} quality={qualitySettings}>
-          <CinematicAtom particleCount={qualitySettings.particleCount.atomic} transitionProgressRef={atomicTransRef} nextTransitionProgressRef={atomicNextRef} />
+          <CinematicAtom
+            particleCount={qualitySettings.particleCount.atomic}
+            transitionProgressRef={atomicTransRef}
+            nextTransitionProgressRef={atomicNextRef}
+          />
         </SceneRuntimeProvider>
       </group>
       <group ref={molecularGroupRef} name="molecular" visible={false}>
         <SceneRuntimeProvider visible={molecularVisible} quality={qualitySettings}>
-          <MolecularNetwork particleCount={qualitySettings.particleCount.molecular} transitionProgressRef={molecularTransRef} nextTransitionProgressRef={molecularNextRef} />
+          <MolecularNetwork
+            particleCount={qualitySettings.particleCount.molecular}
+            transitionProgressRef={molecularTransRef}
+            nextTransitionProgressRef={molecularNextRef}
+          />
         </SceneRuntimeProvider>
       </group>
       <group ref={solarGroupRef} name="solar" visible={false}>
         <SceneRuntimeProvider visible={solarVisible} quality={qualitySettings}>
-          <OrbitalHarmony particleCount={qualitySettings.particleCount.solar} transitionProgressRef={solarTransRef} nextTransitionProgressRef={solarNextRef} />
+          <OrbitalHarmony
+            particleCount={qualitySettings.particleCount.solar}
+            transitionProgressRef={solarTransRef}
+            nextTransitionProgressRef={solarNextRef}
+          />
         </SceneRuntimeProvider>
       </group>
       <group ref={galacticGroupRef} name="galactic" visible={false}>
         <SceneRuntimeProvider visible={galacticVisible} quality={qualitySettings}>
-          <GalacticExpanse particleCount={qualitySettings.particleCount.galactic} transitionProgressRef={galacticTransRef} nextTransitionProgressRef={galacticNextRef} />
+          <GalacticExpanse
+            particleCount={qualitySettings.particleCount.galactic}
+            transitionProgressRef={galacticTransRef}
+            nextTransitionProgressRef={galacticNextRef}
+          />
         </SceneRuntimeProvider>
       </group>
     </>

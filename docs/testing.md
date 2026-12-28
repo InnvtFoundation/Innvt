@@ -1,61 +1,33 @@
 # Testing and release verification
 
-Use Node.js 22 with the checked-in npm lockfile. The browser suite exercises the production server, so build before running it in isolation:
+Use **Antigravity IDE** with Node.js 22 and the checked-in npm lockfile.
 
 ```sh
 npm ci
+npm run assets:generate
 npm run test:e2e:install
 npm run test:production
 npm audit --audit-level=moderate
 ```
 
-`test:production` is the application release check. It runs lint, TypeScript, production build, and browser verification; any additional targeted tests are listed in `package.json`. The dependency audit is separate and reports the current installed dependency graph.
+During intermediate development waves, execute targeted tests (`npx playwright test tests/e2e/product.spec.ts` or `--grep`) alongside `npm run lint` and `npm run type-check`; reserve the full unfiltered `npm run test:production` sweep for pre-release gates.
 
-## Browser checks
+## Browser & Accessibility Coverage
 
-Playwright runs desktop Chromium and a mobile browser profile. Its coverage includes core routes, accessible content, keyboard navigation, internal links/history, reduced motion, forced static visuals, and generated endpoints. Additional journey and renderer checks cover position state and the WebGL path where the test environment permits it.
+Playwright runs Desktop Chrome and Mobile Pixel 5 profiles across all **11 public routes**:
+- `tests/e2e/production.spec.ts` — axe-core WCAG 2.1 AA accessibility (`0` violations) in **both Dark & Light modes**, zero console warnings/errors, zero third-party `unpkg.com` requests, non-reloading Theme & Still Mode toggles, reduced-motion static fallback.
+- `tests/e2e/product.spec.ts` — Zero horizontal overflow across viewports (including narrow `320×480`), canonical CSS brand color token verification (`Ava` Violet, `Omega OS` Sapphire Blue, `Tapal` Coral, `Kanakkupilla` Gold, `Brahmand` Sage Green), all 4 pillars + 9 sovereign brands + `Puliyanmakkal Shotokan Karate` + `Bevy Pure Rust`, Genesis R&D shelf without `Innvt Optics`, parameterized `[PENDING HUMAN INPUT]` contact channels, blocked storage resilience, and mobile menu drawer.
+- `tests/e2e/metadata.spec.ts` — 11-route `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, Schema.org JSON-LD validation, unique canonicals, valid `1200×630` PNG OG previews, CSP without `unpkg.com`, and `404` recovery.
+- `tests/e2e/visuals.spec.ts` — Lazy WebGL pixel verification (`/?visual=webgl`), live `quality-adjusted` tier rebuilds, missing WebGL2 fallback, and lost WebGL context recovery.
 
-A mobile browser profile is a viewport/input simulation, not proof that iOS Safari or an Android GPU performs correctly. Software WebGL also cannot establish hardware frame-rate performance. Automated accessibility checks supplement keyboard and readable-layout review; they cannot establish every accessibility requirement.
-
-## App and proxy together
-
-Docker must be running. Compose 2.24.4+ is required by the local override:
+## Full-Stack Proxy Smoke Check
 
 ```sh
-docker compose -p innvt-local -f docker-compose.yml -f docker-compose.local.yml config --quiet
 docker compose -p innvt-local -f docker-compose.yml -f docker-compose.local.yml up -d --build --wait
 node deploy/check-local-stack.mjs
+docker compose -p innvt-local -f docker-compose.yml -f docker-compose.local.yml down
 ```
 
-The proxy check verifies the five core page routes, application health, canonical URLs embedded at build time, sitemap/robots, manifest, security headers, and immutable static-asset caching. It checks both HTML and static assets because location-level Nginx headers can silently lose inheritance. CI runs this stack and retains diagnostics on failure.
+## Manual Pre-Release Gates
 
-After a manual run, stop it with the same Compose options followed by `down`. Do not remove certificate volumes from a production stack.
-
-## Configuration checks
-
-These checks do not need live certificates:
-
-```sh
-docker compose config --quiet
-docker compose -f docker-compose.yml -f docker-compose.bootstrap.yml config --quiet
-sh -n deploy/nginx/99-cert-renewal.sh
-```
-
-Production Nginx configuration must also pass `nginx -t` with certificates mounted on the VM. Follow the deployment runbook for the renewal dry run and reload-marker check.
-
-## Manual release record
-
-Record device/browser, release identifier, date, and outcome for each check:
-
-| Check | Required evidence |
-| --- | --- |
-| iOS Safari | All routes, full journey, back navigation, readable copy, reduced-motion fallback |
-| Android Chrome | Same flows, scrolling/touch behavior, observed animation performance |
-| Desktop browser | Keyboard-only navigation, visible focus, 200% zoom, no overflow |
-| Low-capability device | Usable fallback or reduced quality, no renderer crash |
-| Public DNS/TLS | Both hostnames, canonical redirect, valid HTTPS, all discovery routes |
-| Renewal | Certbot staging dry run and observed Nginx reload |
-| Social preview | External service can fetch and display the generated PNG |
-| Monitoring | Configured production Sentry project receives and resolves a deliberate test event |
-
-These deployment/device checks are pending until the responsible operator provides the actual evidence. Do not convert a local browser pass or historical audit result into a claim of public deployment readiness.
+Real iOS Safari, Android Chrome, public DNS/TLS issuance, Certbot staging renewal dry run, live Sentry event verification, and external social-preview checks remain explicit pre-release gates tracked in [CHECKLIST.md](../CHECKLIST.md).

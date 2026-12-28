@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import ProjectCard from '@/components/dom/ProjectCard';
-import { phases, type PhaseContent } from '@/lib/site-content';
+import StatusPill from '@/components/dom/StatusPill';
+import { phases, type PhaseContent } from '@/lib/content/vision';
 
 interface PhasePageProps {
   phase: PhaseContent;
@@ -11,65 +12,105 @@ export default function PhasePage({ phase }: PhasePageProps) {
   const nextPhase = phases.find((candidate) => candidate.number === phase.number + 1);
 
   return (
-    <main id="main-content" tabIndex={-1} className="phase-page">
-      <div className="phase-page__background" aria-hidden="true" />
+    <main id="main-content" tabIndex={-1} className="page-shell">
+      <div className="innvt-container py-12 md:py-16 space-y-12">
+        <div className="flex flex-wrap items-center gap-4">
+          <Link
+            href="/vision"
+            className="mono-kicker inline-flex items-center gap-2 hover:underline"
+            aria-label="Back to Innvt Vision overview"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Back to Vision</span>
+          </Link>
+          <span className="mono-meta" aria-hidden="true">
+            ·
+          </span>
+          <Link
+            href="/"
+            className="mono-meta hover:text-[var(--text-primary)] hover:underline"
+            aria-label="Back to Innvt home page"
+          >
+            Back to Home
+          </Link>
+        </div>
 
-      <div className="phase-page__content mx-auto w-full max-w-7xl px-5 pt-28 pb-10 sm:px-6 md:pb-16 lg:px-8">
-        <Link href="/" className="back-link" aria-label="Back to Innvt home page">
-          <ArrowLeft size={20} aria-hidden="true" />
-          Back to Home
-        </Link>
-
-        <header className="mt-12 max-w-5xl">
-          <p className="phase-kicker">
-            Phase {phase.number} · {phase.timeframe} · {phase.accent}
+        <header className="max-w-4xl space-y-4">
+          <p className="mono-kicker">
+            Phase 0{phase.number} · {phase.timeframe} · {phase.accent}
           </p>
-          <h1 className="mt-5 text-hero font-bold gradient-gold">{phase.name}</h1>
-          <p className="mt-6 max-w-3xl text-2xl leading-9 text-foreground-secondary">
+          <h1 className="display-hero">{phase.name}</h1>
+          <p className="text-xl leading-8 text-[var(--text-primary)] md:text-2xl">
             {phase.headline}
           </p>
-          <p className="mt-8 max-w-4xl text-lg leading-8 text-foreground-tertiary">
+          <p className="text-base leading-7 text-[var(--text-secondary)]">
             {phase.longDescription}
           </p>
+          <div className="pt-1">
+            <StatusPill status={phase.lifecycle} />
+          </div>
         </header>
 
-        <section className="mt-14 max-w-4xl rounded-sm border border-border bg-black/55 p-6 md:p-8">
-          <h2 className="text-2xl font-semibold text-white">Current State</h2>
-          <p className="mt-4 leading-8 text-foreground-secondary">{phase.currentState}</p>
+        <section className="glass-subpanel border-[var(--border-glass-strong)] p-6 md:p-7 space-y-2.5 max-w-4xl">
+          <h2 className="mono-kicker">Current State</h2>
+          <p className="text-sm leading-7 text-[var(--text-secondary)] md:text-base">
+            {phase.currentState}
+          </p>
         </section>
 
-        <section className="mt-16" aria-labelledby="projects-heading">
-          <div className="max-w-4xl">
-            <p className="phase-kicker">Project constellation</p>
-            <h2 id="projects-heading" className="mt-3 text-section font-bold text-white">
+        <section className="space-y-6" aria-labelledby="projects-heading">
+          <div className="space-y-2">
+            <p className="mono-kicker">Horizon constellation</p>
+            <h2 id="projects-heading" className="section-heading">
               What This Phase Builds
             </h2>
           </div>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             {phase.projects.map((project) => (
               <ProjectCard key={project.name} project={project} />
             ))}
           </div>
         </section>
 
-        <section className="mt-16 border-t border-border pt-10">
-          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="phase-kicker">Build Beyond</p>
-              <h2 className="mt-3 text-3xl font-semibold text-white">
-                {nextPhase ? `Continue to ${nextPhase.name}` : 'Return to the full journey'}
+        {phase.longRangeExplorations && phase.longRangeExplorations.length > 0 && (
+          <section className="space-y-6" aria-labelledby="explorations-heading">
+            <div className="space-y-2">
+              <p className="mono-kicker text-[var(--accent-prism-violet)]">
+                Long-Range R&amp;D &amp; Early Explorations
+              </p>
+              <h2 id="explorations-heading" className="section-heading">
+                Preserved Early Concepts
               </h2>
+              <p className="max-w-3xl text-sm leading-6 text-[var(--text-secondary)]">
+                Early conceptual directions retained transparently on Innvt’s long-range R&amp;D
+                shelf while engineering focus centers on our 4 core substrate pillars and 9
+                canonical Umbrella products.
+              </p>
             </div>
-            <Link
-              href={nextPhase?.href || '/'}
-              className="cta-link"
-              aria-label={nextPhase ? `Explore ${nextPhase.name}` : 'Return to the Innvt homepage'}
-            >
-              {nextPhase ? `Explore ${nextPhase.name}` : 'Return to the full journey'}
-              <ArrowRight size={20} aria-hidden="true" />
-            </Link>
+            <div className="grid gap-5 md:grid-cols-2">
+              {phase.longRangeExplorations.map((item) => (
+                <ProjectCard key={item.name} project={item} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="glass-panel p-6 md:p-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-1.5">
+            <p className="mono-kicker">Build Beyond Continuity</p>
+            <h2 className="text-2xl font-bold text-[var(--text-primary)]">
+              {nextPhase ? `Continue to ${nextPhase.name}` : 'Return to the full journey'}
+            </h2>
           </div>
+          <Link
+            href={nextPhase?.href || '/'}
+            className="btn-primary w-fit"
+            aria-label={nextPhase ? `Explore ${nextPhase.name}` : 'Return to the Innvt homepage'}
+          >
+            <span>{nextPhase ? `Explore ${nextPhase.name}` : 'Return to the full journey'}</span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </section>
       </div>
     </main>

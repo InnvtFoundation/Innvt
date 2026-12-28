@@ -2,7 +2,19 @@ import assert from 'node:assert/strict';
 
 const baseURL = process.argv[2] || 'http://127.0.0.1:8080';
 const canonicalURL = process.env.STACK_CANONICAL_URL || 'http://localhost:8080';
-const paths = ['/', '/genesis', '/cultivation', '/symbiosis', '/horizon'];
+const paths = [
+  '/',
+  '/technology',
+  '/products',
+  '/vision',
+  '/genesis',
+  '/cultivation',
+  '/symbiosis',
+  '/horizon',
+  '/about',
+  '/trust',
+  '/contact',
+];
 const headers = [
   'content-security-policy',
   'x-content-type-options',
@@ -20,6 +32,8 @@ async function get(path) {
   for (const header of headers) {
     assert.ok(response.headers.get(header), `${path}: missing ${header}`);
   }
+  const csp = response.headers.get('content-security-policy') || '';
+  assert.ok(!csp.includes('unpkg.com'), `${path}: CSP must not allow unpkg.com`);
   return response;
 }
 
@@ -30,19 +44,32 @@ for (const path of paths) {
   const expectedCanonical = `${canonicalURL}${path === '/' ? '' : path}`;
   const actualCanonical = body.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   assert.ok(actualCanonical, `${path}: missing canonical URL`);
-  assert.equal(new URL(actualCanonical).href, new URL(expectedCanonical).href, `${path}: wrong build-time canonical URL`);
-  if (path === '/') homepage = body;
+  assert.equal(
+    new URL(actualCanonical).href,
+    new URL(expectedCanonical).href,
+    `${path}: wrong build-time canonical URL`,
+  );
+  if (path === '/') {
+    homepage = body;
+    assert.ok(body.includes('application/ld+json'), '/: missing Schema.org JSON-LD');
+  }
 }
 
 const health = await (await get('/api/health')).json();
 assert.equal(health.ok, true);
 assert.equal(health.service, 'innvt-website');
+
 const sitemap = await (await get('/sitemap.xml')).text();
 for (const path of paths) {
-  assert.ok(sitemap.includes(`${canonicalURL}${path === '/' ? '' : path}`), `sitemap: missing ${path}`);
+  assert.ok(
+    sitemap.includes(`${canonicalURL}${path === '/' ? '' : path}`),
+    `sitemap: missing ${path}`,
+  );
 }
+
 const robots = await (await get('/robots.txt')).text();
 assert.ok(robots.includes(`${canonicalURL}/sitemap.xml`), 'robots: wrong sitemap URL');
+
 const manifest = await (await get('/manifest.webmanifest')).json();
 assert.equal(manifest.short_name, 'Innvt');
 assert.ok(manifest.icons.length > 0, 'manifest: missing icons');
@@ -50,5 +77,11 @@ assert.ok(manifest.icons.length > 0, 'manifest: missing icons');
 const staticPath = homepage.match(/(?:src|href)="([^" ]*\/_next\/static\/[^" ]+)"/)?.[1];
 assert.ok(staticPath, 'homepage: missing bundled static asset');
 const asset = await get(staticPath.replaceAll('&amp;', '&'));
-assert.ok(asset.headers.get('cache-control')?.includes('immutable'), 'static assets: missing immutable cache');
-console.log(`Stack smoke check passed: ${paths.length} pages, health, SEO routes, static cache, security headers.`);
+assert.ok(
+  asset.headers.get('cache-control')?.includes('immutable'),
+  'static assets: missing immutable cache',
+);
+
+console.log(
+  `Stack smoke check passed: ${paths.length} pages, JSON-LD, zero unpkg.com CSP, health, SEO routes, static cache, security headers.`,
+);
