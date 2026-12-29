@@ -5,8 +5,8 @@ cd /Users/jp/Organization/Innvt/Repositories/Home
 mkdir -p artifacts/phase3-prerelease
 rm -rf test-results playwright-report
 
-echo "=== 1. Resolving all non-breaking moderate/high/critical advisories (npm audit fix) ==="
-npm audit fix
+echo "=== 1. Applying scoped security overrides cleanly (npm install) ==="
+npm install
 
 echo "=== 2. Verifying 0 vulnerabilities at >= moderate (npm audit --audit-level=moderate) ==="
 npm audit --audit-level=moderate | tee artifacts/phase3-prerelease/npm-audit.txt

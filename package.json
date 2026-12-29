@@ -48,6 +48,12 @@
   "overrides": {
     "next": {
       "postcss": "8.5.28"
+    },
+    "@sentry/bundler-plugins": {
+      "glob": ">=14.0.6"
+    },
+    "glob": {
+      "minimatch": ">=11.0.8"
     }
   },
   "description": "Innvt — Build Beyond: an accessible quantum-to-cosmic brand experience.",

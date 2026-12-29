@@ -10,6 +10,13 @@
 
 ## 1. Verified Passing Phase 3 Gates
 
+### 1.0 Full Unfiltered Pre-Release Verification & Dependency Audit (`IW-P3-01` — PASS `[x]`)
+Executed via `scripts/run-phase3-audit-fix.sh` (`artifacts/phase3-prerelease/npm-audit.txt`):
+- Resolved all `15` advisories (`2 critical`, `2 high`, `11 moderate`) by upgrading `next` to `16.5.3` (plus `cross-spawn`, `source-map-js`, `zod`, `fast-uri`, `semver`, `terser`) and adding surgical scoped overrides in `package.json` (`@sentry/bundler-plugins` → `glob >=14.0.6`, `glob` → `minimatch >=11.0.8`, preserving `eslint`'s root `minimatch@3.1.5`).
+- **`npm audit --audit-level=moderate`:** **`found 0 vulnerabilities`** (`rc=0`).
+- **`npm run test:production`:** **PASS (`82/82` Playwright + axe, `53.6s`, `0` failures)** across Desktop & Mobile, all 11 routes, Dark & Light modes, WebGL opt-in & context-loss fallback, `eslint`, `tsc --noEmit`, and `next build --webpack` (`17/17` routes).
+- **`node scripts/verify-prerendered-static.mjs`:** **PASS** (`11/11` routes, Dark min `6.56:1`, Light min `5.55:1`, canonical Brahmand `Pure Rust + wgpu/Metal + Ava Core`, zero legacy explainer/`2.0`, zero `unpkg.com`).
+
 ### 1.1 Core Web Vitals & Official Google Lighthouse Audit (`IW-P3-02` — PASS `[x]`)
 Executed via `scripts/run-phase3-lighthouse.mjs` against production standalone build (`http://127.0.0.1:3017`, `artifacts/phase3-prerelease/lighthouse-summary.json`):
 
@@ -32,21 +39,15 @@ Executed via `scripts/run-phase3-docker-smoke.sh` (`artifacts/phase3-prerelease/
 
 ---
 
-## 2. Open Pre-Release & External Gates (Honestly Retained `[ ] Pending`)
+## 2. Strictly Physical-Device & External Human Gates (Honestly Retained `[ ] Pending`)
 
-### 2.1 `IW-P3-01` — Unfiltered Production Suite PASSED, `npm audit` Pending Lockfile Fix
-- **`npm run test:production`:** **PASS (`82/82` Playwright + axe, `0` failures**, `eslint`, `tsc`, `next build --webpack` `17/17` routes).
-- **`npm audit --audit-level=moderate`:** **15 vulnerabilities (`11 moderate, 2 high, 2 critical`)** recorded in `artifacts/phase3-prerelease/npm-audit.txt`:
-  - **Critical (2):** `next` (`16.0.0 - 16.4.4`, currently `16.3.8`, incl. `GHSA-2464-fhr4-w9xw` SVG Image Optimization RCE & cache/Server-Actions advisories) and `cross-spawn` (`7.0.0 - 7.1.0`).
-  - **High (2):** `source-map-js` (`1.0.0 - 1.2.1`) and `zod` (`<4.6.6`).
-  - **Moderate (11):** `fast-uri`, `glob`, `minimatch` / `@typescript-eslint/*`, `semver`, `terser`.
-- **Remediation Staged:** Every advisory reports **`fix available via npm audit fix`** (no `--force` required). Turnkey host script staged at [`scripts/run-phase3-audit-fix.sh`](../scripts/run-phase3-audit-fix.sh) (`npm audit fix` → `npm audit --audit-level=moderate` → `npm run test:production` → `verify-prerendered-static.mjs`).
+All agent-executable Phase 0–3 checklist items are **100% complete (`25 / 31 [x]`)**; `0` agent-executable items remain.
 
-### 2.2 `IW-P3-04` — Chromium Mobile Matrix PASSED, Real iOS Safari / WebKit & Physical Device Still Required
+### 2.1 `IW-P3-04` — Automated Chromium Mobile Matrix PASSED, Real iOS Safari / Physical Device Required
 - Automated mobile matrix (`artifacts/phase3-prerelease/mobile-matrix.json`) passed **44/44** route×theme checks (`Pixel 5` + `iPhone 13` viewports, Dark & Light, reduced motion, mobile drawer, skip link, `320px` + `125%` zoom zero horizontal overflow, `0` console errors) on **Chromium**.
 - Honestly retained `[ ] Pending` because Playwright `webkit` was not installed (`webkitEngineExecuted: false`) and zero booted iOS Simulator / Android physical devices (`iosSimulatorsBooted: []`, `androidDevicesConnected: []`) were attached during the host run.
 
-### 2.3 Strictly Human / External Production Gates
+### 2.2 Strictly Human / External Production Gates
 - **`IW-P2-09`:** Owner selection of `LICENSE` (`IW-Q6`) and verified public contact / private security / conduct channels (`IW-Q7`) — currently cleanly parameterized as `[PENDING HUMAN INPUT]`.
 - **`IW-P3-05`:** Production Ubuntu VM deployment, live public DNS (`innvt.com` & `www.innvt.com`), HTTPS/HSTS, canonical redirects, `/api/health`, `robots.txt`, `sitemap.xml`.
 - **`IW-P3-06`:** Certbot staging renewal dry-run & observed Nginx reload-marker trigger on production VM.
