@@ -1,0 +1,143 @@
+{
+  "auditedAt": "2026-12-29T11:37:37.901Z",
+  "baseUrl": "http://127.0.0.1:3017",
+  "chromePath": "/Users/jp/Library/Caches/ms-playwright/chromium-1223/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+  "profiles": [
+    {
+      "id": "desktop-dark",
+      "formFactor": "desktop",
+      "theme": "dark",
+      "url": "http://127.0.0.1:3017/?visual=static&theme=dark",
+      "scores": {
+        "performance": 92,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "cwv": {
+        "fcp": {
+          "displayValue": "0.3 s",
+          "numericValue": 265.1729
+        },
+        "lcp": {
+          "displayValue": "0.3 s",
+          "numericValue": 265.1729
+        },
+        "tbt": {
+          "displayValue": "230 ms",
+          "numericValue": 230.91355
+        },
+        "cls": {
+          "displayValue": "0",
+          "numericValue": 0
+        },
+        "speedIndex": {
+          "displayValue": "0.9 s",
+          "numericValue": 881.8503513329103
+        }
+      }
+    },
+    {
+      "id": "desktop-light",
+      "formFactor": "desktop",
+      "theme": "light",
+      "url": "http://127.0.0.1:3017/?visual=static&theme=light",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "cwv": {
+        "fcp": {
+          "displayValue": "0.2 s",
+          "numericValue": 248.3275
+        },
+        "lcp": {
+          "displayValue": "0.2 s",
+          "numericValue": 248.3275
+        },
+        "tbt": {
+          "displayValue": "0 ms",
+          "numericValue": 0
+        },
+        "cls": {
+          "displayValue": "0",
+          "numericValue": 0.000092
+        },
+        "speedIndex": {
+          "displayValue": "0.2 s",
+          "numericValue": 248.3275
+        }
+      }
+    },
+    {
+      "id": "mobile-dark",
+      "formFactor": "mobile",
+      "theme": "dark",
+      "url": "http://127.0.0.1:3017/?visual=static&theme=dark",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "cwv": {
+        "fcp": {
+          "displayValue": "0.9 s",
+          "numericValue": 911.8671999999999
+        },
+        "lcp": {
+          "displayValue": "0.9 s",
+          "numericValue": 911.8671999999999
+        },
+        "tbt": {
+          "displayValue": "40 ms",
+          "numericValue": 42
+        },
+        "cls": {
+          "displayValue": "0",
+          "numericValue": 0
+        },
+        "speedIndex": {
+          "displayValue": "0.9 s",
+          "numericValue": 911.8671999999999
+        }
+      }
+    },
+    {
+      "id": "mobile-light",
+      "formFactor": "mobile",
+      "theme": "light",
+      "url": "http://127.0.0.1:3017/?visual=static&theme=light",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "cwv": {
+        "fcp": {
+          "displayValue": "0.9 s",
+          "numericValue": 909.1416999999999
+        },
+        "lcp": {
+          "displayValue": "0.9 s",
+          "numericValue": 909.1416999999999
+        },
+        "tbt": {
+          "displayValue": "40 ms",
+          "numericValue": 38.5
+        },
+        "cls": {
+          "displayValue": "0",
+          "numericValue": 0
+        },
+        "speedIndex": {
+          "displayValue": "0.9 s",
+          "numericValue": 909.1416999999999
+        }
+      }
+    }
+  ]
+}

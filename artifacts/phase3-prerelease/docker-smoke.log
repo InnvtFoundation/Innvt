@@ -1,0 +1,388 @@
+=== Building & starting local production stack (Next.js standalone + Nginx 1.30.5-alpine) ===
+ Image nginx:1.30.5-alpine Pulling 
+ a9986cd6f37d Pulling fs layer 0B
+ a8783588284d Pulling fs layer 0B
+ 08c08ab5f9f7 Pulling fs layer 0B
+ 5e7de8c59e40 Pulling fs layer 0B
+ 28a16c1011b2 Pulling fs layer 0B
+ 5ba288929352 Pulling fs layer 0B
+ e5cd9cbe35d3 Pulling fs layer 0B
+ 5e7de8c59e40 Waiting 0B
+ 28a16c1011b2 Waiting 0B
+ 5ba288929352 Waiting 0B
+ de314aae67cd Pulling fs layer 0B
+ de314aae67cd Waiting 0B
+ e5cd9cbe35d3 Waiting 0B
+ a9986cd6f37d Downloading 48.51kB
+ a9986cd6f37d Downloading 146.8kB
+ a9986cd6f37d Downloading 245.1kB
+ a9986cd6f37d Downloading 294.3kB
+ a8783588284d Downloading 32.77kB
+ a9986cd6f37d Downloading 441.7kB
+ a8783588284d Downloading 193.7kB
+ a9986cd6f37d Downloading 687.5kB
+ a8783588284d Downloading 292kB
+ a9986cd6f37d Downloading 834.9kB
+ a8783588284d Downloading 490.2kB
+ 08c08ab5f9f7 Download complete 0B
+ a9986cd6f37d Downloading 933.2kB
+ a9986cd6f37d Downloading 1.081MB
+ a8783588284d Downloading 588.5kB
+ a8783588284d Downloading 947.4kB
+ a9986cd6f37d Downloading 1.277MB
+ a8783588284d Downloading 1.275MB
+ a9986cd6f37d Downloading 1.474MB
+ a8783588284d Downloading 1.568MB
+ 5e7de8c59e40 Downloading 963B
+ 5e7de8c59e40 Download complete 0B
+ a8783588284d Downloading 1.601MB
+ a9986cd6f37d Downloading 1.621MB
+ a8783588284d Verifying Checksum 0B
+ a8783588284d Download complete 0B
+ a9986cd6f37d Downloading 1.867MB
+ a9986cd6f37d Downloading 2.015MB
+ a9986cd6f37d Downloading 2.113MB
+ a9986cd6f37d Downloading 2.26MB
+ a9986cd6f37d Downloading 2.457MB
+ 28a16c1011b2 Downloading 402B
+ 28a16c1011b2 Verifying Checksum 0B
+ 28a16c1011b2 Download complete 0B
+ a9986cd6f37d Downloading 2.555MB
+ a9986cd6f37d Downloading 2.752MB
+ a9986cd6f37d Downloading 2.899MB
+ 5ba288929352 Downloading 1.209kB
+ 5ba288929352 Verifying Checksum 0B
+ 5ba288929352 Download complete 0B
+ a9986cd6f37d Downloading 3.047MB
+ e5cd9cbe35d3 Downloading 1.397kB
+ e5cd9cbe35d3 Verifying Checksum 0B
+ e5cd9cbe35d3 Download complete 0B
+ a9986cd6f37d Downloading 3.243MB
+ a9986cd6f37d Downloading 3.293MB
+ a9986cd6f37d Downloading 3.637MB
+ a9986cd6f37d Downloading 3.833MB
+ a9986cd6f37d Downloading 3.981MB
+ a9986cd6f37d Downloading 4.177MB
+ a9986cd6f37d Verifying Checksum 0B
+ a9986cd6f37d Download complete 0B
+ a9986cd6f37d Extracting 65.54kB
+ de314aae67cd Downloading 210.1kB
+ de314aae67cd Downloading 637.6kB
+ a9986cd6f37d Extracting 1.376MB
+ a9986cd6f37d Extracting 4.188MB
+ a9986cd6f37d Extracting 4.188MB
+ a9986cd6f37d Pull complete 0B
+ a8783588284d Extracting 32.77kB
+ de314aae67cd Downloading 1.06MB
+ a8783588284d Extracting 1.901MB
+ de314aae67cd Downloading 1.483MB
+ a8783588284d Pull complete 0B
+ 08c08ab5f9f7 Extracting 626B
+ 08c08ab5f9f7 Extracting 626B
+ 08c08ab5f9f7 Pull complete 0B
+ 5e7de8c59e40 Extracting 963B
+ 5e7de8c59e40 Extracting 963B
+ de314aae67cd Downloading 1.909MB
+ 5e7de8c59e40 Pull complete 0B
+ 28a16c1011b2 Extracting 402B
+ 28a16c1011b2 Extracting 402B
+ 28a16c1011b2 Pull complete 0B
+ 5ba288929352 Extracting 1.209kB
+ 5ba288929352 Extracting 1.209kB
+ 5ba288929352 Pull complete 0B
+ e5cd9cbe35d3 Extracting 1.397kB
+ e5cd9cbe35d3 Extracting 1.397kB
+ e5cd9cbe35d3 Pull complete 0B
+ de314aae67cd Downloading 2.335MB
+ de314aae67cd Downloading 2.761MB
+ de314aae67cd Downloading 3.187MB
+ de314aae67cd Downloading 3.613MB
+ de314aae67cd Downloading 4.039MB
+ de314aae67cd Downloading 4.465MB
+ de314aae67cd Downloading 5.104MB
+ de314aae67cd Downloading 5.53MB
+ de314aae67cd Downloading 5.743MB
+ de314aae67cd Downloading 7.011MB
+ de314aae67cd Downloading 7.65MB
+ de314aae67cd Downloading 8.289MB
+ de314aae67cd Downloading 8.922MB
+ de314aae67cd Downloading 9.768MB
+ de314aae67cd Downloading 10.6MB
+ de314aae67cd Downloading 11.21MB
+ de314aae67cd Downloading 11.84MB
+ de314aae67cd Downloading 12.48MB
+ de314aae67cd Downloading 13.32MB
+ de314aae67cd Downloading 13.94MB
+ de314aae67cd Downloading 14.37MB
+ de314aae67cd Downloading 14.58MB
+ de314aae67cd Downloading 15.41MB
+ de314aae67cd Downloading 16.04MB
+ de314aae67cd Downloading 16.47MB
+ de314aae67cd Downloading 17.08MB
+ de314aae67cd Downloading 17.72MB
+ de314aae67cd Downloading 18.14MB
+ de314aae67cd Downloading 18.57MB
+ de314aae67cd Downloading 18.98MB
+ de314aae67cd Downloading 19.19MB
+ de314aae67cd Downloading 19.4MB
+ de314aae67cd Downloading 19.83MB
+ de314aae67cd Verifying Checksum 0B
+ de314aae67cd Download complete 0B
+ de314aae67cd Extracting 229.4kB
+ de314aae67cd Extracting 3.899MB
+ de314aae67cd Extracting 10.55MB
+ de314aae67cd Extracting 16.29MB
+ de314aae67cd Extracting 19.87MB
+ de314aae67cd Pull complete 0B
+ Image nginx:1.30.5-alpine Pulled 
+ Image innvt-website:local-smoke Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 815B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.37kB done
+#2 DONE 0.0s
+
+#3 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#3 DONE 4.0s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 done
+#4 sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 9.08kB / 9.08kB done
+#4 sha256:2a7313260ffd27f0b060b2dd0e210bcedbf117162e75a3035ed2355fd9842e99 1.13kB / 1.13kB done
+#4 sha256:cc621388b9ba8505964a951fefb57fe9f65ed9669d174bf8473a7ae6e47665b9 1.41kB / 1.41kB done
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 0B / 13.93MB 0.1s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 1.05MB / 13.93MB 0.9s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 2.10MB / 13.93MB 1.3s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 4.19MB / 13.93MB 1.7s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 5.24MB / 13.93MB 2.0s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 6.29MB / 13.93MB 2.4s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 7.34MB / 13.93MB 2.6s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 8.39MB / 13.93MB 2.9s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 9.44MB / 13.93MB 3.2s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 10.49MB / 13.93MB 3.5s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 11.53MB / 13.93MB 3.8s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 12.58MB / 13.93MB 4.2s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 13.93MB / 13.93MB 4.9s done
+#4 extracting sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 0.1s
+#4 extracting sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 0.2s done
+#4 DONE 5.1s
+
+#5 [internal] load metadata for docker.io/library/node:22-alpine
+#5 DONE 2.7s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 228B done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 17.15MB 0.2s done
+#7 DONE 0.2s
+
+#8 [base 1/3] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#8 resolve docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 0.0s done
+#8 sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb 0B / 4.21MB 0.2s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 0B / 55.71MB 0.2s
+#8 sha256:ca0cd44826f1a451a51bdc346e9748f636418dd64d789627617c304607fcc62f 0B / 1.26MB 0.2s
+#8 sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 6.41kB / 6.41kB done
+#8 sha256:f07ae5cb45e7dbdbeca2aaf75785dc05ca94df420a3ad73d62801574e673e962 1.72kB / 1.72kB done
+#8 sha256:82defebbd51850281a381aa11722f2afb10d101950974d6db6ec91fa67e010b8 6.73kB / 6.73kB done
+#8 sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb 1.05MB / 4.21MB 0.9s
+#8 sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb 3.15MB / 4.21MB 1.3s
+#8 sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb 4.21MB / 4.21MB 1.4s done
+#8 extracting sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb 0.1s
+#8 sha256:54e3955290fbf79061b065dfcffab3684050664f72e16f4e928bad61affc1148 0B / 447B 1.4s
+#8 extracting sha256:a41bd753a09b7ed72d1914aefb9f61000832301f2027d58baee9489242c1d0cb 0.1s done
+#8 sha256:54e3955290fbf79061b065dfcffab3684050664f72e16f4e928bad61affc1148 447B / 447B 1.7s done
+#8 sha256:ca0cd44826f1a451a51bdc346e9748f636418dd64d789627617c304607fcc62f 1.05MB / 1.26MB 2.3s
+#8 sha256:ca0cd44826f1a451a51bdc346e9748f636418dd64d789627617c304607fcc62f 1.26MB / 1.26MB 2.4s done
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 3.15MB / 55.71MB 3.6s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 6.29MB / 55.71MB 5.3s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 9.44MB / 55.71MB 6.4s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 12.58MB / 55.71MB 7.6s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 15.73MB / 55.71MB 9.0s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 18.87MB / 55.71MB 9.6s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 22.02MB / 55.71MB 11.5s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 25.17MB / 55.71MB 12.5s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 26.21MB / 55.71MB 17.6s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 26.21MB / 55.71MB 22.6s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 29.36MB / 55.71MB 26.7s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 32.51MB / 55.71MB 27.6s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 37.75MB / 55.71MB 29.1s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 40.89MB / 55.71MB 30.1s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 45.09MB / 55.71MB 31.1s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 48.23MB / 55.71MB 32.9s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 51.38MB / 55.71MB 33.3s
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 55.71MB / 55.71MB 34.2s
+#8 extracting sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64
+#8 sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 55.71MB / 55.71MB 34.2s done
+#8 extracting sha256:13e0f9458c5982eb583c437aafb506abd0fe2391d99b14e6843bd2f95af17a64 1.5s done
+#8 extracting sha256:ca0cd44826f1a451a51bdc346e9748f636418dd64d789627617c304607fcc62f 0.0s done
+#8 extracting sha256:54e3955290fbf79061b065dfcffab3684050664f72e16f4e928bad61affc1148
+#8 extracting sha256:54e3955290fbf79061b065dfcffab3684050664f72e16f4e928bad61affc1148 done
+#8 DONE 35.9s
+
+#9 [base 2/3] WORKDIR /app
+#9 DONE 0.3s
+
+#10 [runner 3/6] RUN addgroup --system --gid 1001 nodejs   && adduser --system --uid 1001 nextjs
+#10 DONE 0.4s
+
+#11 [base 3/3] RUN apk add --no-cache libc6-compat
+#11 6.466 (1/3) Installing musl-obstack (1.2.3-r2)
+#11 6.519 (2/3) Installing libucontext (1.5.2-r0)
+#11 6.580 (3/3) Installing gcompat (1.1.0-r5)
+#11 6.885 OK: 11.4 MiB in 22 packages
+#11 DONE 6.9s
+
+#12 [deps 1/2] COPY package.json package-lock.json ./
+#12 DONE 0.0s
+
+#13 [deps 2/2] RUN npm ci
+#13 86.35 
+#13 86.35 added 504 packages, and audited 505 packages in 1m
+#13 86.35 
+#13 86.35 159 packages are looking for funding
+#13 86.35   run `npm fund` for details
+#13 86.59 
+#13 86.59 15 vulnerabilities (11 moderate, 2 high, 2 critical)
+#13 86.59 
+#13 86.59 To address all issues, run:
+#13 86.59   npm audit fix
+#13 86.59 
+#13 86.59 Run `npm audit` for details.
+#13 86.59 npm notice
+#13 86.59 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#13 86.59 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#13 86.59 npm notice To update run: npm install -g npm@12.2.3
+#13 86.59 npm notice
+#13 DONE 87.0s
+
+#14 [builder 1/3] COPY --from=deps /app/node_modules ./node_modules
+#14 DONE 4.7s
+
+#15 [builder 2/3] COPY . .
+#15 DONE 0.1s
+
+#16 [builder 3/3] RUN --mount=type=secret,id=sentry_auth_token,env=SENTRY_AUTH_TOKEN npm run build
+#16 0.397 
+#16 0.397 > innvt-website@0.3.0 build
+#16 0.397 > next build --webpack
+#16 0.397 
+#16 0.866 ▲ Next.js 16.3.8 (webpack)
+#16 1.160 ✓ Running next.config.ts took 294ms
+#16 1.173 - Experiments (use with caution):
+#16 1.173   · clientTraceMetadata
+#16 1.173   · optimizePackageImports
+#16 1.174 
+#16 1.192   Creating an optimized production build ...
+#16 24.01 ✓ Compiled successfully in 22.3s
+#16 24.02   Running TypeScript ...
+#16 29.64   Finished TypeScript in 5.6s ...
+#16 29.64   Collecting page data using 11 workers ...
+#16 32.75   Generating static pages using 11 workers (0/17) ...
+#16 33.86   Generating static pages using 11 workers (4/17) 
+#16 33.86   Generating static pages using 11 workers (8/17) 
+#16 33.86   Generating static pages using 11 workers (12/17) 
+#16 33.86 ✓ Generating static pages using 11 workers (17/17) in 1106ms
+#16 34.44   Finalizing page optimization ...
+#16 34.44   Collecting build traces ...
+#16 59.31 
+#16 59.31 Route (app)
+#16 59.31 ┌ ○ /
+#16 59.31 ├ ○ /_not-found
+#16 59.31 ├ ○ /about
+#16 59.31 ├ ƒ /api/health
+#16 59.31 ├ ○ /contact
+#16 59.31 ├ ○ /cultivation
+#16 59.31 ├ ○ /genesis
+#16 59.31 ├ ○ /horizon
+#16 59.31 ├ ○ /manifest.webmanifest
+#16 59.31 ├ ○ /products
+#16 59.31 ├ ○ /robots.txt
+#16 59.31 ├ ○ /sitemap.xml
+#16 59.31 ├ ○ /symbiosis
+#16 59.31 ├ ○ /technology
+#16 59.31 ├ ○ /trust
+#16 59.31 └ ○ /vision
+#16 59.31 
+#16 59.31 
+#16 59.31 ○  (Static)   prerendered as static content
+#16 59.31 ƒ  (Dynamic)  server-rendered on demand
+#16 59.31 
+#16 59.48 npm notice
+#16 59.48 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#16 59.48 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#16 59.48 npm notice To update run: npm install -g npm@12.2.3
+#16 59.48 npm notice
+#16 DONE 59.9s
+
+#17 [runner 4/6] COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+#17 DONE 0.1s
+
+#18 [runner 5/6] COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+#18 DONE 0.4s
+
+#19 [runner 6/6] COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+#19 DONE 0.0s
+
+#20 exporting to image
+#20 exporting layers
+#20 exporting layers 0.3s done
+#20 writing image sha256:0f53a4bf339b5da1c4dcf72a4fef96ba7bdba98a5a662d2c13544721a7458c86 done
+#20 naming to docker.io/library/innvt-website:local-smoke done
+#20 DONE 0.4s
+
+#21 resolving provenance for metadata file
+#21 DONE 0.0s
+ Image innvt-website:local-smoke Built 
+ Volume innvt-local_certbot-web Creating 
+ Network innvt-local_default Creating 
+ Volume innvt-local_certbot-etc Creating 
+ Volume innvt-local_certbot-web Created 
+ Volume innvt-local_certbot-etc Created 
+ Network innvt-local_default Created 
+ Container innvt-local-web-1 Creating 
+ Container innvt-local-web-1 Created 
+ Container innvt-local-nginx-1 Creating 
+ Container innvt-local-nginx-1 Created 
+ Container innvt-local-web-1 Starting 
+ Container innvt-local-web-1 Started 
+ Container innvt-local-web-1 Waiting 
+ Container innvt-local-web-1 Healthy 
+ Container innvt-local-nginx-1 Starting 
+ Container innvt-local-nginx-1 Started 
+ Container innvt-local-nginx-1 Waiting 
+ Container innvt-local-web-1 Waiting 
+ Container innvt-local-web-1 Healthy 
+ Container innvt-local-nginx-1 Healthy 
+=== Container Status ===
+NAME                  IMAGE                       COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+innvt-local-nginx-1   nginx:1.30.5-alpine         "/docker-entrypoint.…"   nginx     11 seconds ago   Up 5 seconds (healthy)    127.0.0.1:8080->80/tcp
+innvt-local-web-1     innvt-website:local-smoke   "docker-entrypoint.s…"   web       11 seconds ago   Up 11 seconds (healthy)   3000/tcp
+=== Running deploy/check-local-stack.mjs against http://127.0.0.1:8080 ===
+Stack smoke check passed: 11 pages, JSON-LD, zero unpkg.com CSP, health, SEO routes, static cache, security headers.
+=== Security Headers Sample (/) ===
+HTTP/1.1 200 OK
+Server: nginx
+Date: Tue, 29 Dec 2026 11:42:32 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 102958
+Connection: keep-alive
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+Cache-Control: s-maxage=31536000
+ETag: "b3gd94oiuq27d1"
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+=== PASS: Local Docker standalone + Nginx production stack smoke check succeeded ===
