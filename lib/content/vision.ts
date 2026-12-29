@@ -110,7 +110,7 @@ export const longRangeExplorations: PhaseProject[] = [
     lifecycle: 'Long-Range Research',
     description: 'Fixing the broken academic research publication journey.',
     details:
-      'An early exploration for researchers, journals, and universities addressing delayed peer-review cycles and fragmented academic workflows, complementing Brahmand’s omniverse learning track.',
+      'An early exploration for researchers, journals, and universities addressing delayed peer-review cycles and fragmented academic workflows.',
     tags: ['Researchers', 'Journals', 'R&D shelf'],
   },
   {
@@ -175,9 +175,10 @@ export const phases: PhaseContent[] = [
         name: 'Brahmand · Rashtreeya · Palma',
         status: 'Active Development',
         lifecycle: 'Active Development',
-        description: 'Knowledge, non-partisan civic literacy, and multi-generational family heritage.',
+        description:
+          'Real-physics spatial metaverse, non-partisan civic literacy, and multi-generational family heritage.',
         details:
-          'Brahmand (Luminous Sage Green — “Explain anything in any format”), Rashtreeya (Indian Tricolour — strictly non-partisan civic literacy in 22 languages), and Palma (Nilavilakku Maroon — “Connecting Generations. Uniting Families”, evolved from Hestia).',
+          'Brahmand (Luminous Sage Green — real-physics AR/VR + 2D spatial metaverse & omniverse engine in pure Rust + wgpu/Metal + Ava), Rashtreeya (Indian Tricolour — strictly non-partisan civic literacy in 22 languages), and Palma (Nilavilakku Maroon — “Connecting Generations. Uniting Families”, evolved from Hestia).',
         tags: ['Brahmand', 'Rashtreeya', 'Palma'],
         accentToken: 'var(--brand-brahmand)',
       },

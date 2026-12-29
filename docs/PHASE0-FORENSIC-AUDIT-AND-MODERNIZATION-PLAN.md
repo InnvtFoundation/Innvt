@@ -120,7 +120,8 @@ Across `lib/site-content.ts`, `app/page.tsx`, `Hero.tsx`, and `docs/handover-ana
   3. **Omega OS** — Offline-first, Jarvis-grade General Intelligence Operating System integrating Ava + Ava Core deeply while preserving rescue-plane isolation (`omega-sysd` / Golden Baseline / rollback armor).
   4. **Framework** — Shared Spatial Glassmorphism multi-device UI & platform runtime spanning desktop, mobile, tablet, foldables, wearables, spatial/XR, and web.
 - **Missing Canonical Umbrella Products (0% represented today):**
-  - **Tapal** (email), **Kanakkupilla** (personal wealth), **Aquavelle** (water/commerce), **Brahmand** (omniverse local explainer), **Rashtreeya** (strictly non-partisan civic & political literacy), **Palma** (multi-generational family trees & stories), **Godha** (sports training centres, athlete development & championship platform + external dojo connector partner **Puliyanmakkal Shotokan Karate**), **Folium** (Global ID & Verified Genuine Portfolio), and **MinisterOfState** (upcoming Rust political/governance game).
+  - **Tapal** (email), **Kanakkupilla** (personal wealth), **Aquavelle** (water/commerce), **Brahmand** (Category 3 real-physics AR/VR + 2D spatial metaverse & omniverse engine in pure Rust + `wgpu`/Metal + Ava), **Rashtreeya** (strictly non-partisan civic & political literacy), **Palma** (multi-generational family trees & stories), **Godha** (sports training centres, athlete development & championship platform + external dojo connector partner **Puliyanmakkal Shotokan Karate**), **Folium** (Global ID & Verified Genuine Portfolio), and **MinisterOfState** (Category 4 upcoming Bevy pure-Rust political/governance game).
+  - **Canonical 5-Category Organization Taxonomy (`2026-12-29`):** (1) Applications & Shared Platform (`Framework`, `Tapal`, `Aquavelle`, `Kanakkupilla`, `Rashtreeya`, `Palma`, `Godha`, `Folium`), (2) Intelligence Substrate & OS (`Ava Core`, `Ava`, `Omega OS`), (3) Metaverse & Omniverse Engine (`Brahmand`), (4) Games & Game Engine (`MinistersOfState`), (5) Websites & Partner Portals (`InnvtWebsite`, `PuliyanmakkalShotokanKarate`).
 
 ### 4.2 Technical, Performance, Security, Accessibility & SEO Debt
 
@@ -172,7 +173,7 @@ innvt.com (Innvt — Build Beyond · Umbrella Flagship Hub)
 │   ├── Tapal                 Email & communications
 │   ├── Kanakkupilla          Personal wealth & financial clarity
 │   ├── Aquavelle             Water & commerce
-│   ├── Brahmand              Omniverse local-first explainer ("explain anything in any format")
+│   ├── Brahmand              Real-physics AR/VR + 2D spatial metaverse & omniverse engine (Pure Rust + wgpu/Metal + Ava)
 │   ├── Rashtreeya            Strictly non-partisan civic & political literacy
 │   ├── Palma                 Multi-generational family trees, stories & gatherings
 │   ├── Godha                 Sports training centres, athlete development & championships

@@ -34,8 +34,8 @@ export default function AboutPage() {
           <h1 className="display-hero">Built to Compound Across Generations</h1>
           <p className="text-base leading-7 text-[var(--text-secondary)] md:text-lg md:leading-8">
             Innvt is a parent engineering and research organization uniting sovereign Rust
-            intelligence, a shared multi-device platform, and independent consumer, civic, family,
-            sports, identity, and simulation brands.
+            intelligence, a shared multi-device platform, a real-physics spatial metaverse engine,
+            and independent consumer, civic, family, sports, identity, and simulation brands.
           </p>
         </header>
 

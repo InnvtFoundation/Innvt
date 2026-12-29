@@ -85,15 +85,16 @@ export const umbrellaProducts: UmbrellaProduct[] = [
   {
     slug: 'brahmand',
     name: 'Brahmand',
-    category: 'Omniverse Explainer',
-    shortCategory: 'Omniverse Explainer',
-    tagline: 'Explain anything in any format.',
-    shortDescription: 'Explain anything in any format — local-first adaptive learning.',
+    category: 'Metaverse & Omniverse Engine',
+    shortCategory: 'Metaverse & Omniverse',
+    tagline: 'Real-Physics AR/VR + 2D Spatial Metaverse & Omniverse Engine.',
+    shortDescription:
+      'Real-physics AR/VR + 2D spatial metaverse & omniverse engine in pure Rust + wgpu/Metal + Ava.',
     longDescription:
-      '“Explain anything in any format.” Local-first omniverse explainer turning complex ideas into adaptive text, visuals, diagrams, and audio.',
+      'Real-physics AR/VR + 2D spatial metaverse and omniverse engine in pure Rust + wgpu/Metal, powered natively by Ava (Ava Core + MemKernel) — beginning with a 1:1 true-scale photorealistic live Solar System (NASA/JPL DE440, live IAS15 + 1PN GR, zero mocks) scaling across the Milky Way, extragalactic cosmos, deep time, and AR Earth Time-Window across desktop, mobile, Vision Pro, Android XR, and Meta Quest.',
     brandToken: 'var(--brand-brahmand)',
     brandTextToken: 'var(--brand-brahmand-text)',
-    stackLabel: 'Framework + Ava FFI',
+    stackLabel: 'Pure Rust + wgpu/Metal + Ava Core',
     status: 'Active Development',
     portalUrl: siteConfig.productPortalUrls.brahmand,
     portalLabel: siteConfig.productPortalUrls.brahmand

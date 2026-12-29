@@ -72,7 +72,10 @@ test('Umbrella portfolio and technology pages include all 4 pillars, 9 brands, B
   ]) {
     await expect(page.getByRole('heading', { name: brand, exact: true })).toBeVisible();
   }
+  await expect(page.getByText('Stack: Pure Rust + wgpu/Metal + Ava Core')).toBeVisible();
   await expect(page.getByText('Stack: Bevy Pure Rust + Ava Core')).toBeVisible();
+  const productsText = await page.locator('#main-content').innerText();
+  expect(productsText).not.toMatch(/explain anything in any format|omniverse explainer|brahmand\s*2\.0|brahmand2/i);
 });
 
 test('Vision and Genesis preserve 4 horizon URLs and Long-Range R&D shelf without retired placeholder', async ({

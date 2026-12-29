@@ -19,7 +19,7 @@ export function buildOrganizationJsonLd() {
         },
         slogan: 'Build Beyond',
         description:
-          'Innvt architects sovereign local-first Rust intelligence (Ava Core, Ava, Omega OS), shared Spatial Glassmorphism foundations (Framework), and human-centered products across communication, personal wealth, commerce, knowledge, civic literacy, family heritage, sports, verified identity, and simulation.',
+          'Innvt architects sovereign local-first Rust intelligence (Ava Core, Ava, Omega OS), shared Spatial Glassmorphism foundations (Framework), and human-centered products across communication, personal wealth, commerce, real-physics spatial metaverse, civic literacy, family heritage, sports, verified identity, and simulation.',
       },
       {
         '@type': 'WebSite',

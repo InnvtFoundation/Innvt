@@ -38,7 +38,7 @@ export const substrateFlowSteps: ArchitectureFlowStep[] = [
   {
     step: '04',
     title: '4. 9 Umbrella Products',
-    summary: 'Sovereign Local + Cloud Apps, Civic Tools & Bevy Rust Game',
+    summary: 'Sovereign Local + Cloud Apps, Spatial Metaverse Engine & Bevy Rust Game',
   },
 ];
 

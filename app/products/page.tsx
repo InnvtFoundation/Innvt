@@ -38,8 +38,9 @@ export default function ProductsPage() {
           <h1 className="display-hero">Nine Sovereign Brands. One Local-First Foundation.</h1>
           <p className="text-base leading-7 text-[var(--text-secondary)] md:text-lg md:leading-8">
             Each Innvt product carries its own authentic brand identity, store presence, and domain
-            mission — elevated by our shared Framework and compiled Ava Rust AI substrate. External
-            portal links are parameterized cleanly pending Human launch sign-off.
+            mission — powered by our shared Ava Rust AI substrate (Ava Core + MemKernel), Framework
+            spatial runtime, and native Rust/wgpu/Bevy engines. External portal links are
+            parameterized cleanly pending Human launch sign-off.
           </p>
         </header>
 

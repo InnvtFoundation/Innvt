@@ -7,7 +7,7 @@ The website runs on **Next.js 16 App Router**, **React 19**, **TypeScript**, and
 Modular content lives under `lib/content/`:
 - `config.ts` — Canonical site URL and `[PENDING HUMAN INPUT]` parameterized config for external portal URLs, contact/security/conduct channels, and source license.
 - `substrate.ts` — Core Intelligence & OS Substrate (**Ava Core**, **Ava**, **Omega OS**, **Framework**) and 4-stage runtime flow.
-- `products.ts` — Nine Sovereign Umbrella Brands (**Tapal**, **Kanakkupilla**, **Aquavelle**, **Brahmand**, **Rashtreeya**, **Palma**, **Godha** + **Godha Connect** partner **Puliyanmakkal Shotokan Karate**, **Folium**, **MinisterOfState** on Bevy pure Rust).
+- `products.ts` — Nine Sovereign Umbrella Brands across Innvt's canonical 5-Category Organization Taxonomy: Category 1 Applications (`Tapal`, `Kanakkupilla`, `Aquavelle`, `Rashtreeya`, `Palma`, `Godha`, `Folium` on `Framework`), Category 2 Intelligence & OS (`Ava Core`, `Ava`, `Omega OS`), Category 3 Metaverse & Omniverse Engine (`Brahmand` — pure Rust + `wgpu`/Metal + Ava), Category 4 Games & Game Engine (`MinisterOfState` — Bevy pure Rust + Ava Core), and Category 5 Websites & Partner Portals (`InnvtWebsite`, `Puliyanmakkal Shotokan Karate` via `Godha Connect`).
 - `vision.ts` — Four-horizon Build Beyond arc (`/genesis`, `/cultivation`, `/symbiosis`, `/horizon`), Desert-Tree ethos, five founding disciplines, and Long-Range R&D shelf (`Dionysus`, `Innvt Education`, `Innvt Journey`, `Innvt Reminiscence`).
 - `jsonld.ts` — Schema.org `Organization`, `WebSite`, and `ItemList` structured data graph.
 

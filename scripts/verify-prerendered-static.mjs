@@ -42,10 +42,16 @@ for (const token of [
   'Folium',
   'MinisterOfState',
   'Puliyanmakkal Shotokan Karate',
+  'Pure Rust + wgpu/Metal + Ava Core',
+  'Metaverse &amp; Omniverse Engine',
   'Bevy Pure Rust + Ava Core',
 ]) {
   assert.ok(productsHtml.includes(token), `/products: missing "${token}"`);
 }
+assert.ok(
+  !/explain anything in any format|omniverse explainer|brahmand\s*2\.0|brahmand2/i.test(productsHtml),
+  '/products: retired Brahmand explainer or 2.0 naming must be completely absent',
+);
 
 const techHtml = await readFile(join(serverApp, 'technology.html'), 'utf8');
 for (const pillar of ['Ava Core', 'Ava', 'Omega OS', 'Framework', '56+ Offline Specialists', '5-Zone MemKernel']) {
