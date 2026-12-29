@@ -53,6 +53,17 @@ for (const path of paths) {
     homepage = body;
     assert.ok(body.includes('application/ld+json'), '/: missing Schema.org JSON-LD');
   }
+  if (path === '/products') {
+    assert.ok(body.includes('Brahmand'), '/products: missing Brahmand');
+    assert.ok(
+      body.includes('Pure Rust + wgpu/Metal + Ava Core'),
+      '/products: missing canonical Brahmand Pure Rust + wgpu/Metal + Ava Core stack',
+    );
+    assert.ok(
+      !/explain anything in any format|omniverse explainer|brahmand\s*2\.0|brahmand2/i.test(body),
+      '/products: retired Brahmand explainer or 2.0 naming must be absent',
+    );
+  }
 }
 
 const health = await (await get('/api/health')).json();

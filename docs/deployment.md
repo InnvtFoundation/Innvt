@@ -132,7 +132,7 @@ Restore the previous tag in `.env.production`. If the release changed deployment
 
 ## Header and image maintenance
 
-Security headers are defined once and explicitly included in both page and static-asset locations, since Nginx location-level `add_header` directives replace inherited headers. The CSP allows current Next.js inline bootstrapping and GPU benchmark requests. It is a compatibility policy, not a nonce-based strict CSP. [Nginx documents the inheritance rule](https://nginx.org/en/docs/http/ngx_http_headers_module.html#add_header).
+Security headers are defined once and explicitly included in both page and static-asset locations, since Nginx location-level `add_header` directives replace inherited headers. The CSP allows current Next.js inline bootstrapping with zero third-party CDN or external GPU benchmark hosts (`unpkg.com` eliminated). It is a compatibility policy, not a nonce-based strict CSP. [Nginx documents the inheritance rule](https://nginx.org/en/docs/http/ngx_http_headers_module.html#add_header).
 
 The upstream uses Docker's internal DNS resolver and a shared upstream zone, so replacing the app container does not leave the proxy pinned to its old address. DNS is refreshed every five seconds; replacement can briefly interrupt traffic during that interval. This uses Nginx's [upstream resolve support](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#server), available in the pinned version.
 
