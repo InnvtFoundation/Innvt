@@ -66,5 +66,26 @@
     "contactDarkDesktop": "9:365",
     "contactLightDesktop": "9:841",
     "statesA11yBoard": "9:1011"
+  },
+  "prototypeReactions": {
+    "sessionId": "89385ac1-4888-4f01-94c4-c0a010e98af8",
+    "verifiedAt": "2026-12-29",
+    "totalReactions": 206,
+    "brokenDestinations": 0,
+    "flowStartingPointsCount": 13,
+    "mobileDrawerOverlays": {
+      "page04Dark": "18:584",
+      "page04Light": "18:608",
+      "page05Dark": "18:1460",
+      "page05Light": "18:1475",
+      "page07Dark": "18:2090",
+      "page07Light": "18:2108"
+    },
+    "byPage": {
+      "2:4": { "total": 62, "NAVIGATE": 18, "OVERLAY": 2, "SCROLL_TO": 40, "CLOSE": 2, "flows": 4 },
+      "2:5": { "total": 44, "NAVIGATE": 32, "OVERLAY": 4, "SCROLL_TO": 6, "CLOSE": 2, "flows": 3 },
+      "2:6": { "total": 52, "NAVIGATE": 52, "OVERLAY": 0, "SCROLL_TO": 0, "CLOSE": 0, "flows": 3 },
+      "2:7": { "total": 48, "NAVIGATE": 40, "OVERLAY": 6, "SCROLL_TO": 0, "CLOSE": 2, "flows": 3 }
+    }
   }
 }
