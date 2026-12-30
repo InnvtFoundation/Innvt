@@ -81,17 +81,15 @@ Website/
   package.json
 ```
 
-Current Git remote:
+Current Git remote (updated `2026-12-30` to `InnvtFoundation`):
 
 ```text
-origin git@github.com:innvt/Innvt.git
+origin git@github.com:InnvtFoundation/Innvt.git
 ```
 
 Recommendation:
 
-- Treat `Website/` as the only public repository.
-- Rename the public GitHub repository to something explicit such as `innvt/website` or
-  `innvt/innvt-website`.
+- Treat `Home/` (`InnvtFoundation/Innvt`) as the sole public repository in `InnvtFoundation`.
 - Keep future private repositories as siblings under `Repositories/`, not nested inside the public
   website repo.
 - Remove local workspace clutter such as `/Users/jp/Organization/Innvt/Repositories/.DS_Store`.

@@ -74,9 +74,9 @@ export interface InnvtSiteConfig {
   canonicalSiteUrl: string;                 // Confirmed: "https://innvt.com" (build-time NEXT_PUBLIC_SITE_URL)
   alternateHost: string;                    // Confirmed: "www.innvt.com" -> 301 redirect to apex
   hostingTarget: string;                    // Confirmed baseline: Ubuntu VM Docker + Nginx + Certbot (or CDN override)
-  sourceLicense: string;                    // "[PENDING HUMAN INPUT]" (e.g. MIT / Apache-2.0 / AGPL-3.0 / Source-Available)
-  githubOrgUrl: string;                     // "[PENDING HUMAN INPUT]"
-  websiteRepoUrl: string;                   // "[PENDING HUMAN INPUT]" (innvt/Innvt vs innvt/website)
+  sourceLicense: string;                    // Confirmed 2026-12-30: "Apache-2.0"
+  githubOrgUrl: string;                     // Confirmed 2026-12-30: "https://github.com/InnvtFoundation"
+  websiteRepoUrl: string;                   // Confirmed 2026-12-30: "https://github.com/InnvtFoundation/Innvt"
   publicContactChannel: string;             // "[PENDING HUMAN INPUT]" (never fabricated)
   privateSecurityChannel: string;           // "[PENDING HUMAN INPUT]" (never fabricated)
   conductReportingChannel: string;          // "[PENDING HUMAN INPUT]" (never fabricated)

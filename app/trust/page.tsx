@@ -41,7 +41,7 @@ const trustPillars = [
     tag: `License: ${siteConfig.sourceLicense}`,
     title: 'Honest Open-Source & License Posture',
     description:
-      'Source license selection is explicitly tracked as an owner release gate. No open-source reuse grant is fabricated or implied until the owner commits the chosen LICENSE file.',
+      'This official Innvt website repository is open-sourced under the Apache License, Version 2.0 (LICENSE) in InnvtFoundation/Innvt, with fail-closed zero-leak boundary guards keeping private core infrastructure strictly air-gapped.',
   },
   {
     tag: 'SECURITY.md · Responsible Report',

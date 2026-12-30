@@ -36,7 +36,7 @@ A full, file-by-file forensic audit of `/Users/jp/Organization/Innvt/Repositorie
 
 | Attribute | Observed State | Risk / Debt Note |
 | --- | --- | --- |
-| **Remote (`origin`)** | `git@github.com:innvt/Innvt.git` | `origin/HEAD` still points to `origin/v0.1.0`; repo name `Innvt` vs `website` pending owner decision. |
+| **Remote (`origin`)** | `git@github.com:InnvtFoundation/Innvt.git` | Migrated on `2026-12-30` from legacy pre-Foundation remote to sole public `InnvtFoundation/Innvt` repository. |
 | **Current Branch** | `v0.3.0` at `321219e` (ahead of `main` `a542b78`) | `main` does not contain `v0.3.0` commits (`ba1fdf6`, `e34875f`, `3b1cb6b`, `321219e`). |
 | **Local Branches** | `main`, `v0.1.0`, `v0.2.0`, `v0.3.0` | Remote also holds merged branch `origin/vercel/react-server-components-cve-vu-0sbdmo`. |
 | **Tags** | None (`0` Git tags) | Versions tracked only as branch names (`v0.1.0`–`v0.3.0`). |
@@ -232,6 +232,6 @@ To keep Phase 1 Figma design and Phase 2 implementation 100% aligned with Innvt'
 3. **Q3 — Disposition of Legacy Genesis Explorations:** Confirm mapping `Hestia` → **Palma**, `Yggdrasil` → **Folium**, `Innvt Sports` → **Godha**, and `Innvt Drop` → **Tapal**, removing explicit placeholder `Innvt Optics`, and confirm whether `Dionysus`, `Innvt Education`, `Innvt Journey`, and `Innvt Reminiscence` should be archived/moved under `/vision` (Future Explorations) or removed from public copy.
 4. **Q4 — Legacy Phase Routes (`/genesis`, `/cultivation`, `/symbiosis`, `/horizon`):** Confirm **keeping** all four phase routes linked from `/vision` (Recommended — preserves URL continuity and Innvt's distinctive 4-horizon narrative) vs. consolidating into `/vision` with 301 redirects.
 5. **Q5 — Public Status Badges & External Links for the Portfolio:** Confirm the public status label to display for each substrate pillar (`Ava Core`, `Ava`, `Omega OS`, `Framework`) and each of the 9 Umbrella products (`Tapal`, `Kanakkupilla`, `Aquavelle`, `Brahmand`, `Rashtreeya`, `Palma`, `Godha` [+ `Puliyanmakkal Shotokan Karate` partner], `Folium`, `MinisterOfState`), plus any live URLs/GitHub links ready to publish.
-6. **Q6 — Source License & GitHub Repository Identity:** Confirm source license (e.g., MIT, Apache-2.0, AGPL-3.0, or source-available/proprietary) and whether GitHub remote remains `innvt/Innvt` or moves to `innvt/website`.
+6. **Q6 — Source License & GitHub Repository Identity:** Resolved `2026-12-30` — Apache-2.0 `LICENSE` under `https://github.com/InnvtFoundation/Innvt` (sole public repo in `InnvtFoundation`).
 7. **Q7 — Verified Public Contact & Private Security/Conduct Channels:** Supply real public contact address/URL and private security/conduct reporting channel (no addresses will be invented).
 8. **Q8 — Phase 1 Official Figma File Creation:** Authorize creating a dedicated **Innvt Website** Figma file inside `INNVT · Product Design` (`team::1134005579275491922` / project `581278702`) for Phase 1 design before any Phase 2 code edits begin.
