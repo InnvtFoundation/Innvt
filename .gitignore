@@ -1,39 +1,93 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Innvt Website (InnvtFoundation/Innvt) — Public OSS .gitignore
+# Policy: Hard air-gap blocking private boundaries, Handover/, _private/, signing keys, and live .env files.
 
-# dependencies
+# --- HARD AIR-GAP: STRICTLY PRIVATE BOUNDARIES (NEVER COMMIT TO OSS!) ---
+_private/
+**/_private/
+Handover/
+Handovers/
+Deployment/
+Requirements/
+SharedServices/
+**/Server/
+**/Servers/
+**/*.Server/
+Dependencies/InnvtFramework/
+**/Innvt.Framework.Core/
+**/Innvt.Framework.Design/
+**/Innvt.Framework.Avalonia*/
+**/Innvt.Framework.AI.Ava/
+**/Innvt.Framework.Platform.*/
+**/libava_mobile_ffi.*
+**/AvaMobileFfi.xcframework/
+**/Innvt.Framework.*.dll
+**/Innvt.Framework.*.nupkg
+*.gguf
+*.safetensors
+*.onnx
+*.mlx
+
+# --- SECRETS, SIGNING MATERIAL & LIVE ENVIRONMENT FILES ---
+.env*
+!.env*.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.keystore
+*.jks
+*.p8
+*.p12
+*.pfx
+*.cer
+*.der
+*.mobileprovision
+*.provisionprofile
+*.kdbx
+keystore.properties
+signing.properties
+*service*account*.json
+credentials.json
+secrets.json
+secrets.yaml
+secrets.yml
+id_rsa
+id_ed25519
+
+# --- DEPENDENCIES ---
 /node_modules
 /.pnp
 .pnp.js
 .yarn/install-state.gz
 
-# testing
+# --- TESTING ---
 /coverage
 /playwright-report/
 /test-results/
 
-# next.js
+# --- NEXT.JS & PRODUCTION BUILDS ---
 /.next/
 /out/
-
-# production
 /build
 
-# misc
-.DS_Store
-*.pem
-
-# debug
+# --- DEBUG & VERSEL ---
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-
-# Local env files, including deployment secrets. Commit sanitized examples only.
-.env*
-!.env*.example
-
-# vercel
 .vercel
 
-# typescript
+# --- TYPESCRIPT ---
 *.tsbuildinfo
 next-env.d.ts
+
+# --- IDE, AGENT & OS NOISE ---
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+*.swp
+*.swo
+.claude/
+.codex/
+.mcp.json
+scratch/
