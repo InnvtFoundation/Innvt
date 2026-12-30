@@ -1,5 +1,7 @@
 # Innvt Website (InnvtFoundation/Innvt) — Public OSS .gitignore
-# Policy: Hard air-gap blocking private boundaries, Handover/, _private/, signing keys, and live .env files.
+# Source template: InnvtFoundation/Innvt-GitHub-Governance :: templates/oss-app.gitignore
+# Policy: Hard air-gap blocking private Framework source, Server/SharedServices,
+#         libava_mobile_ffi.* binaries, Handover/, Deployment/, _private/, and secrets.
 
 # --- HARD AIR-GAP: STRICTLY PRIVATE BOUNDARIES (NEVER COMMIT TO OSS!) ---
 _private/
@@ -28,17 +30,19 @@ Dependencies/InnvtFramework/
 *.mlx
 
 # --- SECRETS, SIGNING MATERIAL & LIVE ENVIRONMENT FILES ---
-.env*
-!.env*.example
+.env
+.env.*
+!.env.example
 !.env.sample
 !.env.template
-*.pem
-*.key
+!.env*.example
 *.keystore
 *.jks
 *.p8
 *.p12
 *.pfx
+*.pem
+*.key
 *.cer
 *.der
 *.mobileprovision
@@ -54,29 +58,59 @@ secrets.yml
 id_rsa
 id_ed25519
 
-# --- DEPENDENCIES ---
-/node_modules
-/.pnp
+# --- BUILD OUTPUTS & ARTIFACTS ---
+artifacts/
+.artifacts/
+**/bin/
+**/obj/
+**/target/
+dist/
+build/
+out/
+.next/
+.astro/
+coverage/
+TestResults/
+playwright-report/
+test-results/
+publish/
+AppPackages/
+BundleArtifacts/
+*.apk
+*.aab
+*.ipa
+*.msix
+*.appx
+*.dmg
+*.app/
+*.nupkg
+*.snupkg
+*.binlog
+*.log
+
+# --- DEPENDENCY CACHES & TOOLCHAINS ---
+node_modules/
+.pnp
 .pnp.js
 .yarn/install-state.gz
+.dotnet/
+.toolchains/
+.local/
+.tools/
+.venv/
+venv/
+__pycache__/
+*.pyc
+Pods/
+DerivedData/
+.gradle/
+local.properties
 
-# --- TESTING ---
-/coverage
-/playwright-report/
-/test-results/
-
-# --- NEXT.JS & PRODUCTION BUILDS ---
-/.next/
-/out/
-/build
-
-# --- DEBUG & VERSEL ---
+# --- NEXT.JS / TYPESCRIPT / DEBUG ---
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .vercel
-
-# --- TYPESCRIPT ---
 *.tsbuildinfo
 next-env.d.ts
 
@@ -85,6 +119,8 @@ next-env.d.ts
 Thumbs.db
 .vs/
 .idea/
+*.user
+*.suo
 *.swp
 *.swo
 .claude/
