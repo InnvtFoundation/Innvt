@@ -1,16 +1,21 @@
 /**
- * 100% Local Zero-CDN GPU Detection & Quality Tier System.
+ * Local Zero-CDN WebGL2 Capability Detection & Adaptive Quality Presets
  *
- * Replaces third-party benchmark CDN requests (unpkg.com) with a local WebGL2
- * capability + hardware heuristic probe so zero visitor IPs or network requests
- * ever leave first-party origins.
+ * Replaces third-party unpkg.com detect-gpu benchmark fetches with a 100% local,
+ * privacy-preserving WebGL2 hardware probe.
+ *
+ * Policy (2027-01-01): The living Quantum -> Phases -> Universe WebGL journey
+ * runs ON BY DEFAULT whenever WebGL2 is supported (adaptive Tiers 1–3).
+ * Tier 0 (static fallback) is used ONLY when WebGL2 is genuinely absent,
+ * reduced motion is requested, WebGL context is lost, or the visitor opts
+ * into Still visual mode.
  */
 
 export type QualityTier = 0 | 1 | 2 | 3;
 
 export interface LocalGPUTierResult {
   tier: QualityTier;
-  type: 'LOCAL_PROBE' | 'WEBGL_UNSUPPORTED' | 'FALLBACK';
+  type: 'LOCAL_PROBE' | 'SOFTWARE_WEBGL2' | 'FALLBACK' | 'WEBGL_UNSUPPORTED';
   gpu?: string;
   fps?: number;
 }
@@ -37,7 +42,7 @@ export interface QualitySettings {
   shaderComplexity: 'low' | 'medium' | 'high';
 }
 
-const QUALITY_PRESETS: Record<QualityTier, QualitySettings> = {
+export const QUALITY_PRESETS: Record<QualityTier, QualitySettings> = {
   0: {
     tier: 0,
     particleCount: {
@@ -156,10 +161,10 @@ function classifyLocalGPU(context: WebGL2RenderingContext): LocalGPUTierResult {
     : String(context.getParameter(context.RENDERER) || '');
   const lower = renderer.toLowerCase();
 
-  // Software renderers use the lightweight Tier 0 static experience by default
-  // (QA can still opt in explicitly via ?visual=webgl).
+  // Keep the living WebGL journey ON BY DEFAULT on software WebGL2 renderers
+  // using the lightweight Tier 1 preset (12k quantum / 10k galactic, bloom off).
   if (/swiftshader|llvmpipe|software|microsoft basic render/.test(lower)) {
-    return { tier: 0, type: 'FALLBACK', gpu: renderer || 'software' };
+    return { tier: 1, type: 'SOFTWARE_WEBGL2', gpu: renderer || 'software-webgl2', fps: 30 };
   }
 
   const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;

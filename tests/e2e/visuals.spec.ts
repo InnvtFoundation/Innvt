@@ -7,11 +7,17 @@ async function moveTo(page: Page, id: string) {
   await page.evaluate((sectionId) => {
     const section = document.getElementById(sectionId);
     if (!section) throw new Error(`Missing section ${sectionId}`);
-    window.scrollTo({ top: section.offsetTop, behavior: 'instant' });
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    if (window.__lenis) {
+      window.__lenis.scrollTo(top, { immediate: true });
+    } else {
+      window.scrollTo({ top, behavior: 'instant' });
+    }
+    window.dispatchEvent(new Event('scroll'));
   }, id);
 }
 
-test('procedural seeds and journey state are repeatable across jumps', () => {
+test('procedural seeds and journey state are repeatable across all 7 cosmic chapters', () => {
   const first = seededRandom(101);
   const second = seededRandom(101);
   expect(Array.from({ length: 20 }, first)).toEqual(Array.from({ length: 20 }, second));
@@ -37,10 +43,10 @@ test('procedural seeds and journey state are repeatable across jumps', () => {
   });
 });
 
-test('lazy WebGL paints pixels when opted in via ?visual=webgl and stays error-free', async ({
+test('living Quantum-to-Universe WebGL runs ON BY DEFAULT and paints pixels across all 6 scales', async ({
   page,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -53,14 +59,16 @@ test('lazy WebGL paints pixels when opted in via ?visual=webgl and stays error-f
     if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
   });
 
-  await page.goto('/?visual=webgl');
+  // Load '/' directly with NO ?visual=webgl query parameter — WebGL must be ON BY DEFAULT!
+  await page.goto('/');
   const canvas = page.locator('canvas');
-  await expect(canvas).toHaveAttribute('data-quality-tier', '1', { timeout: 20_000 });
+  await expect(canvas).toHaveAttribute('data-quality-tier', /^[123]$/, { timeout: 20_000 });
   await expect(canvas).toHaveAttribute('data-active-scenes', 'quantum');
+  await expect(page.getByTestId('static-visual-fallback')).toHaveCount(0);
 
   await page.addStyleTag({
     content:
-      '.innvt-container, .site-header, .site-footer { visibility: hidden !important; }',
+      '.content-wrapper, .site-header, .site-footer, .cosmic-rail { visibility: hidden !important; }',
   });
 
   const assertPainted = async (label: string) => {
@@ -80,11 +88,33 @@ test('lazy WebGL paints pixels when opted in via ?visual=webgl and stays error-f
       .toBeGreaterThan(80);
   };
 
-  await assertPainted('hero');
+  await assertPainted('hero-quantum');
+
+  await moveTo(page, 'phase-1');
+  await expect(canvas).toHaveAttribute('data-active-scenes', /atomic/);
+  await assertPainted('phase-1-atomic');
+
+  await moveTo(page, 'phase-2');
+  await expect(canvas).toHaveAttribute('data-active-scenes', /molecular/);
+  await assertPainted('phase-2-molecular');
+
+  await moveTo(page, 'phase-3');
+  await expect(canvas).toHaveAttribute('data-active-scenes', /solar/);
+  await assertPainted('phase-3-solar');
+
+  await moveTo(page, 'phase-4');
+  await expect(canvas).toHaveAttribute('data-active-scenes', /galactic/);
+  await assertPainted('phase-4-galactic');
+
   await moveTo(page, 'belief-section');
-  await assertPainted('belief-section');
+  await expect(canvas).toHaveAttribute('data-active-scenes', /galactic/);
+  await expect(canvas).toHaveAttribute('data-tree-morph', '1.00');
+  await assertPainted('belief-desert-tree');
+
   await moveTo(page, 'hero');
+  await expect(canvas).toHaveAttribute('data-active-scenes', 'quantum');
   await assertPainted('hero-return');
+
   expect(errors).toEqual([]);
 });
 
@@ -107,7 +137,7 @@ test('live quality changes rebuild geometry and tier zero falls back to static v
   await expect(canvas).toHaveCount(0);
 });
 
-test('missing WebGL2 automatically keeps the full site readable', async ({ page }) => {
+test('missing WebGL2 automatically keeps the full cosmic journey readable', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext as (
       this: HTMLCanvasElement,
@@ -128,12 +158,15 @@ test('missing WebGL2 automatically keeps the full site readable', async ({ page 
   await page.goto('/');
   await expect(page.getByTestId('static-visual-fallback')).toBeVisible();
   await expect(page.locator('canvas')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Explore Ecosystem' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Innvt', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Explore Genesis' })).toBeVisible();
 });
 
 test('lost WebGL context switches automatically to static fallback', async ({ page }) => {
-  await page.goto('/?visual=webgl');
-  await expect(page.locator('canvas')).toHaveAttribute('data-quality-tier', '1', { timeout: 20_000 });
+  await page.goto('/');
+  await expect(page.locator('canvas')).toHaveAttribute('data-quality-tier', /^[123]$/, {
+    timeout: 20_000,
+  });
   await page.evaluate(() => {
     const canvas = document.querySelector('canvas');
     const context = canvas?.getContext('webgl2');

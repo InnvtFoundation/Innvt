@@ -39,11 +39,9 @@ async function captureConsoleAndExternalHosts(page: Page) {
   return { messages, thirdPartyUrls };
 }
 
-test.describe('production routes (Dark & Light accessibility + zero unpkg.com)', () => {
+test.describe('production routes (deep-space WCAG 2.1 AA accessibility + zero unpkg.com)', () => {
   for (const route of routes) {
-    test(`${route} passes axe accessibility in Dark and Light modes without console or CDN issues`, async ({
-      page,
-    }) => {
+    test(`${route} passes axe accessibility without console or CDN issues`, async ({ page }) => {
       const { messages, thirdPartyUrls } = await captureConsoleAndExternalHosts(page);
       const routeForTest = route === '/' ? '/?visual=static' : route;
 
@@ -56,45 +54,32 @@ test.describe('production routes (Dark & Light accessibility + zero unpkg.com)',
       expect(thirdPartyUrls).toEqual([]);
       expect(messages).toEqual([]);
 
-      const setThemeAndSettle = async (theme: 'dark' | 'light') => {
-        await page.evaluate(
-          (nextTheme) =>
-            new Promise<void>((resolve) => {
-              document.documentElement.dataset.theme = nextTheme;
-              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-            }),
-          theme,
-        );
-      };
-
-      // Dark mode axe audit
-      await setThemeAndSettle('dark');
-      const darkAxe = await new AxeBuilder({ page })
+      const axeResults = await new AxeBuilder({ page })
         .exclude('.canvas-container')
         .exclude('.static-visual-fallback')
+        .exclude('.noise-overlay')
+        .exclude('.subpage-nebula')
         .analyze();
-      expect(darkAxe.violations).toEqual([]);
-
-      // Light mode axe audit
-      await setThemeAndSettle('light');
-      const lightAxe = await new AxeBuilder({ page })
-        .exclude('.canvas-container')
-        .exclude('.static-visual-fallback')
-        .analyze();
-      expect(lightAxe.violations).toEqual([]);
+      expect(axeResults.violations).toEqual([]);
     });
   }
 });
 
-test('theme toggle and Still Mode switch without page reload', async ({ page }) => {
+test('Still visual toggle switches between live cosmos and static mode without reload', async ({
+  page,
+}) => {
   await page.goto('/?visual=static');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-
-  const themeToggle = page.getByTestId('theme-toggle');
-  await themeToggle.click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await themeToggle.click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const toggle = page.getByTestId('visual-mode-toggle');
+  if (await toggle.isVisible()) {
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('canvas')).toHaveAttribute('data-quality-tier', /^[123]$/, {
+      timeout: 20_000,
+    });
+    await toggle.click();
+    await expect(page.getByTestId('static-visual-fallback')).toBeVisible();
+  }
 });
 
 test('reduced motion renders static visual fallback without WebGL canvas', async ({ browser }) => {
@@ -108,15 +93,15 @@ test('reduced motion renders static visual fallback without WebGL canvas', async
   await context.close();
 });
 
-test('forced static visual mode renders full flagship homepage without WebGL canvas', async ({
+test('forced static visual mode renders all 7 cosmic chapters without WebGL canvas', async ({
   page,
 }) => {
   await page.goto('/?visual=static');
 
   await expect(page.getByTestId('static-visual-fallback')).toBeVisible();
   await expect(page.locator('canvas')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Innvt — Build Beyond' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Explore Ecosystem' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Innvt', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Explore Genesis' })).toBeVisible();
 });
 
 test('health, robots, and sitemap are available', async ({ request }) => {

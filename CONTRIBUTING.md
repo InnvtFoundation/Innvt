@@ -1,6 +1,6 @@
 # Contributing to the Innvt website
 
-This repository contains the official Innvt corporate & umbrella website and its public-facing deployment infrastructure. Keep unrelated private server systems, credentials, and internal operations outside it. A source license and public contribution intake remain pending owner decisions (`[PENDING HUMAN INPUT]`); this guide does not grant a reuse license.
+This repository (`InnvtFoundation/Innvt`) is licensed under the **Apache License, Version 2.0** ([LICENSE](LICENSE)) and contains the official abstract Quantum-to-Universe Innvt website and its public deployment scaffolding. Keep strictly private server operations, credentials, `Deployment/`, and `_private/` artifacts completely outside Git.
 
 ## Development environment (Antigravity IDE)
 
@@ -17,12 +17,12 @@ Deployment changes should also pass the local Docker stack and `node deploy/chec
 
 ## Engineering rules
 
-- Keep `app/page.tsx` and primary routes as Server Components; never eagerly import Three.js into initial client bundles.
-- Keep all external factual channels, portal links, and license values parameterized in `lib/content/config.ts` — never invent contact addresses, launch claims, or license grants.
-- Maintain WCAG 2.1 AA contrast and axe-core zero-violation parity across **both Dark & Light** Spatial Glassmorphism modes.
-- Keep runtime network calls strictly first-party (zero third-party CDN fetches such as `unpkg.com`).
-- Preserve brand sovereignty and exact canonical hex parity across all 4 substrate pillars and 9 Umbrella brands.
+- Preserve the **abstract deep-space `#000000` + champagne-gold Quantum Realm → Phases → Universe** living WebGL experience (ON by default when WebGL2 is present; never convert `/` into a corporate SaaS card grid or cover the 3D canvas).
+- Keep all unconfirmed external contact/conduct channels and portal links parameterized in `lib/content/config.ts` — never invent email addresses or launch claims.
+- Maintain WCAG 2.1 AA contrast (`>= 4.5:1`) and axe-core zero-violation parity across all 11 routes over `#000000` and dark obsidian glass.
+- Keep runtime network calls strictly first-party (zero third-party CDN fetches such as `unpkg.com`) and preserve HSTS + hardened CSP headers.
+- Preserve canonical ecosystem names (`Ava Core`, `Ava`, `Omega OS`, `Framework`, `Tapal`, `Kanakkupilla`, `Aquavelle`, `Brahmand`, `Rashtreeya`, `Palma`, `Godha` + `Puliyanmakkal Shotokan Karate`, `Folium`, `MinistersOfState`, `Veillumina`).
 - Run `npm run assets:generate` after changing `public/icon.svg`, `public/apple-icon.svg`, or OG card definitions in `scripts/generate-assets.mjs`.
-- Never commit `.env*` files (except `.env.production.example`), credentials, build output, or test reports.
+- Never commit `Deployment/`, `_private/`, `Handover/`, `artifacts/`, `.env*` files (except `.env.production.example`), credentials, build output, or test reports.
 
-See [architecture](docs/architecture.md), [testing](docs/testing.md), [SECURITY.md](SECURITY.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+See [AGENTS.md](AGENTS.md), [architecture](docs/architecture.md), [testing](docs/testing.md), [SECURITY.md](SECURITY.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

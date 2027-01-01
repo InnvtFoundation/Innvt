@@ -14,7 +14,7 @@ const allRoutes = [
   '/contact',
 ];
 
-test('all 11 public routes maintain zero horizontal overflow and clean card padding', async ({
+test('all 11 public routes maintain zero horizontal overflow and clean deep-space card padding', async ({
   page,
 }) => {
   for (const route of allRoutes) {
@@ -24,17 +24,41 @@ test('all 11 public routes maintain zero horizontal overflow and clean card padd
       return {
         overflow: document.documentElement.scrollWidth > window.innerWidth,
         cardPad: card ? Number.parseFloat(getComputedStyle(card).paddingLeft) : 22,
+        bg: getComputedStyle(document.body).backgroundColor,
       };
     });
     expect(metrics.overflow, `${route} should not overflow horizontally`).toBe(false);
     expect(metrics.cardPad).toBeGreaterThanOrEqual(20);
+    expect(metrics.bg).toBe('rgb(0, 0, 0)');
     if (route !== '/') {
       await expect(page.locator('canvas')).toHaveCount(0);
     }
   }
 });
 
-test('Umbrella portfolio and technology pages include all 4 pillars, 9 brands, Bevy, and Godha Connect partner', async ({
+test('homepage embeds all 7 cosmic chapters and interactive Phase product constellations', async ({
+  page,
+}) => {
+  await page.goto('/?visual=static');
+
+  for (const id of ['hero', 'evolution', 'phase-1', 'phase-2', 'phase-3', 'phase-4', 'belief-section']) {
+    await expect(page.locator(`#${id}`)).toBeVisible();
+  }
+
+  // Click a Phase 1 belonging product pill and confirm live detail readout updates
+  const phase1 = page.locator('#phase-1');
+  const palmaBtn = phase1.getByRole('button', { name: 'Palma', exact: true });
+  await palmaBtn.click();
+  await expect(palmaBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(phase1).toContainText('Connecting generations and uniting families');
+
+  // Verify Phase 3 Solar System bridge and Phase 4 Horizon Omniverse
+  await expect(page.locator('#phase-3')).toContainText('Brahmand · Solar System Bridge');
+  await expect(page.locator('#phase-4')).toContainText('Brahmand · Omniverse Engine');
+  await expect(page.locator('#phase-4')).toContainText('Project Commune');
+});
+
+test('Products and Technology showcase all 4 pillars, 10 canonical brands (incl. MinistersOfState & Veillumina), and Godha Connect partner', async ({
   page,
 }) => {
   await page.goto('/technology');
@@ -67,7 +91,8 @@ test('Umbrella portfolio and technology pages include all 4 pillars, 9 brands, B
     'Palma',
     'Godha',
     'Folium',
-    'MinisterOfState',
+    'MinistersOfState',
+    'Veillumina',
     'Puliyanmakkal Shotokan Karate',
   ]) {
     await expect(page.getByRole('heading', { name: brand, exact: true })).toBeVisible();
@@ -75,10 +100,12 @@ test('Umbrella portfolio and technology pages include all 4 pillars, 9 brands, B
   await expect(page.getByText('Stack: Pure Rust + wgpu/Metal + Ava Core')).toBeVisible();
   await expect(page.getByText('Stack: Bevy Pure Rust + Ava Core')).toBeVisible();
   const productsText = await page.locator('#main-content').innerText();
-  expect(productsText).not.toMatch(/explain anything in any format|omniverse explainer|brahmand\s*2\.0|brahmand2/i);
+  expect(productsText).not.toMatch(
+    /explain anything in any format|omniverse explainer|brahmand\s*2\.0|brahmand2/i,
+  );
 });
 
-test('Vision and Genesis preserve 4 horizon URLs and Long-Range R&D shelf without retired placeholder', async ({
+test('Vision and Phase routes preserve all 4 horizons, R&D shelf, and return continuity', async ({
   page,
 }) => {
   await page.goto('/vision');
@@ -128,8 +155,6 @@ test('skip link moves keyboard focus to main content and blocked storage never b
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#main-content')).toBeFocused();
-  await page.getByTestId('theme-toggle').click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   expect(errors).toEqual([]);
 });
 
@@ -143,8 +168,8 @@ test('mobile drawer menu opens cleanly and narrow 320x480 viewport stays overflo
   await expect(menuBtn).toBeVisible();
   await menuBtn.click();
   await expect(page.locator('#mobile-primary-nav')).toBeVisible();
-  await page.locator('#mobile-primary-nav').getByRole('link', { name: 'Products' }).click();
-  await expect(page).toHaveURL(/\/products$/);
+  await page.locator('#mobile-primary-nav').getByRole('link', { name: 'Genesis' }).click();
+  await expect(page).toHaveURL(/\/genesis$/);
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,

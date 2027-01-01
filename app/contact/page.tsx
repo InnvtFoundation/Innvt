@@ -55,11 +55,12 @@ export default function ContactPage() {
   ];
 
   return (
-    <main id="main-content" tabIndex={-1} className="page-shell">
-      <div className="innvt-container py-12 md:py-16 space-y-12">
+    <main id="main-content" tabIndex={-1} className="page-shell--subpage">
+      <div className="subpage-nebula" aria-hidden="true" />
+      <div className="innvt-container py-10 md:py-16 space-y-12">
         <header className="max-w-4xl space-y-4">
           <p className="mono-kicker">Verified Channels · /contact · Parameterized Config</p>
-          <h1 className="display-hero">Connect With Innvt</h1>
+          <h1 className="display-hero gradient-gold">Connect With Innvt</h1>
           <p className="text-base leading-7 text-[var(--text-secondary)] md:text-lg md:leading-8">
             All public contact, security disclosure, conduct reporting, and source repository
             channels are parameterized in <code>lib/content/config.ts</code> — zero unverified

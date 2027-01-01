@@ -27,15 +27,17 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="page-shell">
-      <div className="innvt-container py-12 md:py-16 space-y-12">
+    <main id="main-content" tabIndex={-1} className="page-shell--subpage">
+      <div className="subpage-nebula" aria-hidden="true" />
+      <div className="innvt-container py-10 md:py-16 space-y-12">
         <header className="max-w-4xl space-y-4">
           <p className="mono-kicker">Institution &amp; Ethos · /about</p>
-          <h1 className="display-hero">Built to Compound Across Generations</h1>
+          <h1 className="display-hero gradient-gold">Built to Compound Across Generations</h1>
           <p className="text-base leading-7 text-[var(--text-secondary)] md:text-lg md:leading-8">
             Innvt is a parent engineering and research organization uniting sovereign Rust
             intelligence, a shared multi-device platform, a real-physics spatial metaverse engine,
-            and independent consumer, civic, family, sports, identity, and simulation brands.
+            and independent consumer, civic, family, sports, identity, simulation, and incubation
+            brands.
           </p>
         </header>
 

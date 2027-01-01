@@ -3,24 +3,16 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
+import { Menu, Sparkles, X } from 'lucide-react';
 import InnvtEmblem from '@/components/dom/InnvtEmblem';
-import { useTheme } from '@/components/shared/ThemeProvider';
 import { useVisualMode } from '@/components/shared/VisualModeProvider';
 import { primaryNavItems } from '@/lib/content/config';
-
-const visionSubRoutes = new Set(['/vision', '/genesis', '/cultivation', '/symbiosis', '/horizon']);
+import { rememberHomeScroll } from '@/lib/home-scroll';
 
 export default function SiteHeader() {
   const pathname = usePathname();
-  const { theme, toggleTheme } = useTheme();
   const { effectiveStatic, toggleStillMode } = useVisualMode();
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const isActive = (href: string) => {
-    if (href === '/vision') return visionSubRoutes.has(pathname);
-    return pathname === href;
-  };
 
   return (
     <header className="site-header">
@@ -29,45 +21,50 @@ export default function SiteHeader() {
           href="/"
           className="site-brand"
           aria-label="Innvt home"
-          onClick={() => setMenuOpen(false)}
+          onClick={() => {
+            rememberHomeScroll();
+            setMenuOpen(false);
+          }}
         >
-          <InnvtEmblem size={36} />
+          <InnvtEmblem size={34} />
           <span className="site-brand__wordmark">
             <span className="site-brand__name">Innvt</span>
             <span className="site-brand__sub">Build Beyond</span>
           </span>
         </Link>
 
-        <nav className="site-nav-desktop" aria-label="Primary">
+        <nav className="site-nav-desktop" aria-label="Primary phases">
           {primaryNavItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
+              onClick={rememberHomeScroll}
               className="site-nav-link"
-              aria-current={isActive(item.href) ? 'page' : undefined}
+              aria-current={pathname === item.href ? 'page' : undefined}
             >
               {item.label}
             </Link>
           ))}
+          <span className="h-3.5 w-px bg-white/15" aria-hidden="true" />
+          <Link
+            href="/products"
+            onClick={rememberHomeScroll}
+            className="site-nav-link"
+            aria-current={pathname === '/products' ? 'page' : undefined}
+          >
+            Products
+          </Link>
+          <Link
+            href="/technology"
+            onClick={rememberHomeScroll}
+            className="site-nav-link"
+            aria-current={pathname === '/technology' ? 'page' : undefined}
+          >
+            Substrate
+          </Link>
         </nav>
 
         <div className="header-controls">
-          <button
-            type="button"
-            className="glass-chip-btn"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to Light mode' : 'Switch to Dark mode'}
-            aria-pressed={theme === 'light'}
-            data-testid="theme-toggle"
-          >
-            {theme === 'dark' ? (
-              <Sun size={14} aria-hidden="true" />
-            ) : (
-              <Moon size={14} aria-hidden="true" />
-            )}
-            <span className="hidden sm:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
-          </button>
-
           {pathname === '/' && (
             <button
               type="button"
@@ -77,7 +74,7 @@ export default function SiteHeader() {
               data-testid="visual-mode-toggle"
             >
               <Sparkles size={14} aria-hidden="true" />
-              <span>{effectiveStatic ? 'Ambient Visual' : 'Still Mode'}</span>
+              <span>{effectiveStatic ? 'Live cosmos' : 'Still visual'}</span>
             </button>
           )}
 
@@ -100,7 +97,7 @@ export default function SiteHeader() {
         <nav
           id="mobile-primary-nav"
           className="mobile-drawer"
-          aria-label="Mobile primary navigation"
+          aria-label="Mobile navigation"
         >
           <div className="flex flex-col gap-3">
             {primaryNavItems.map((item) => (
@@ -108,23 +105,49 @@ export default function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 className="site-nav-link text-base"
-                aria-current={isActive(item.href) ? 'page' : undefined}
-                onClick={() => setMenuOpen(false)}
+                aria-current={pathname === item.href ? 'page' : undefined}
+                onClick={() => {
+                  rememberHomeScroll();
+                  setMenuOpen(false);
+                }}
               >
                 {item.label}
               </Link>
             ))}
+            <div className="h-px bg-white/10" aria-hidden="true" />
+            <Link
+              href="/products"
+              className="site-nav-link text-base"
+              aria-current={pathname === '/products' ? 'page' : undefined}
+              onClick={() => {
+                rememberHomeScroll();
+                setMenuOpen(false);
+              }}
+            >
+              Products
+            </Link>
+            <Link
+              href="/technology"
+              className="site-nav-link text-base"
+              aria-current={pathname === '/technology' ? 'page' : undefined}
+              onClick={() => {
+                rememberHomeScroll();
+                setMenuOpen(false);
+              }}
+            >
+              Substrate
+            </Link>
             {pathname === '/' && (
               <button
                 type="button"
-                className="glass-chip-btn mt-2 w-fit"
+                className="glass-chip-btn mt-1 w-fit"
                 onClick={() => {
                   toggleStillMode();
                   setMenuOpen(false);
                 }}
               >
                 <Sparkles size={14} aria-hidden="true" />
-                <span>{effectiveStatic ? 'Enable Ambient Visual' : 'Switch to Still Mode'}</span>
+                <span>{effectiveStatic ? 'Enable live cosmos' : 'Switch to still visual'}</span>
               </button>
             )}
           </div>

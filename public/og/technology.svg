@@ -1,32 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
   <defs>
-    <radialGradient id="g1" cx="82%" cy="18%" r="55%">
-      <stop offset="0%" stop-color="#8B6BFF" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#07080D" stop-opacity="0"/>
+    <radialGradient id="g1" cx="76%" cy="22%" r="52%">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="g2" cx="18%" cy="88%" r="50%">
-      <stop offset="0%" stop-color="#9D82FF" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#07080D" stop-opacity="0"/>
+    <radialGradient id="g2" cx="20%" cy="84%" r="48%">
+      <stop offset="0%" stop-color="#9D82FF" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="goldTitle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#F4E4C1"/>
+    </linearGradient>
     <linearGradient id="ml" x1="120" y1="100" x2="260" y2="480" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F1F4FA"/><stop offset="40%" stop-color="#A8B0C2"/><stop offset="100%" stop-color="#272B38"/></linearGradient>
     <linearGradient id="mr" x1="244" y1="36" x2="408" y2="476" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="40%" stop-color="#B9C1D4"/><stop offset="100%" stop-color="#232735"/></linearGradient>
-    <linearGradient id="pv" x1="160" y1="100" x2="365" y2="420" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#D8CCFF"/><stop offset="50%" stop-color="#8B6BFF"/><stop offset="100%" stop-color="#C4B5FD"/></linearGradient>
+    <linearGradient id="pv" x1="160" y1="100" x2="365" y2="420" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F4E4C1"/><stop offset="50%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#F4E4C1"/></linearGradient>
   </defs>
-  <rect width="1200" height="630" fill="#07080D"/>
+  <rect width="1200" height="630" fill="#000000"/>
   <rect width="1200" height="630" fill="url(#g1)"/>
   <rect width="1200" height="630" fill="url(#g2)"/>
-  <rect x="52" y="52" width="1096" height="526" rx="28" fill="#121624" fill-opacity="0.78" stroke="#9D82FF" stroke-opacity="0.45" stroke-width="2"/>
-  <g transform="translate(96 102) scale(0.18)">
+  <circle cx="940" cy="210" r="148" stroke="#D4AF37" stroke-opacity="0.22" stroke-width="1.2"/>
+  <ellipse cx="940" cy="210" rx="220" ry="74" transform="rotate(-18 940 210)" stroke="#F4E4C1" stroke-opacity="0.22" stroke-width="1.2"/>
+  <ellipse cx="940" cy="210" rx="190" ry="56" transform="rotate(24 940 210)" stroke="#9D82FF" stroke-opacity="0.26" stroke-width="1.2"/>
+  <circle cx="940" cy="210" r="12" fill="#F4E4C1" fill-opacity="0.88"/>
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="#06070B" fill-opacity="0.72" stroke="#9D82FF" stroke-opacity="0.42" stroke-width="1.5"/>
+  <g transform="translate(92 96) scale(0.18)">
     <path d="M 226 100 C 148 136, 110 200, 120 278 C 129 348, 178 416, 244 486 L 244 440 C 192 380, 156 320, 152 258 C 148 198, 176 142, 226 100 Z" fill="url(#ml)"/>
     <path d="M 245 34 L 410 246 L 244 486 L 244 440 L 372 246 L 268 112 L 245 34 Z" fill="url(#mr)"/>
     <path d="M 245 34 L 276 148 L 242 276 L 245 34 Z" fill="#E5E9F2"/>
     <path d="M 218 112 C 174 156, 156 206, 160 256 C 164 312, 198 368, 244 422 L 358 246 L 272 134 L 244 252" stroke="url(#pv)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <text x="196" y="146" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="800" fill="#F8FAFC">Innvt</text>
-  <text x="196" y="172" font-family="ui-monospace, monospace" font-size="14" font-weight="600" letter-spacing="2" fill="#9D82FF">BUILD BEYOND</text>
-  <text x="96" y="264" font-family="ui-monospace, monospace" font-size="17" font-weight="600" letter-spacing="2" fill="#9D82FF">CORE INTELLIGENCE &amp; OS SUBSTRATE</text>
-  <text x="96" y="348" font-family="system-ui, -apple-system, sans-serif" font-size="52" font-weight="800" fill="#F8FAFC">Ava Core · Ava · Omega OS · Framework</text>
-  <text x="96" y="422" font-family="system-ui, -apple-system, sans-serif" font-size="24" fill="#C7CFDF">56+ offline specialist models, 5-zone MemKernel, Firecrawl Rust port, and</text>
-  <text x="96" y="458" font-family="system-ui, -apple-system, sans-serif" font-size="24" fill="#C7CFDF">Spatial Glass runtime.</text>
-  <text x="96" y="534" font-family="ui-monospace, monospace" font-size="16" fill="#8F9AB2">innvt.com · Spatial Glassmorphism · Local-First Sovereign Architecture</text>
+  <text x="192" y="140" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="800" fill="#FFFFFF">Innvt</text>
+  <text x="192" y="166" font-family="ui-monospace, monospace" font-size="14" font-weight="600" letter-spacing="2" fill="#F4E4C1">BUILD BEYOND</text>
+  <text x="92" y="262" font-family="ui-monospace, monospace" font-size="17" font-weight="600" letter-spacing="2" fill="#9D82FF">CORE INTELLIGENCE &amp; OS SUBSTRATE</text>
+  <text x="92" y="344" font-family="system-ui, -apple-system, sans-serif" font-size="50" font-weight="800" fill="url(#goldTitle)">Ava Core · Ava · Omega OS · Framework</text>
+  <text x="92" y="420" font-family="system-ui, -apple-system, sans-serif" font-size="23" fill="#D4D8E2">56+ offline specialist models, 5-zone MemKernel, Firecrawl Rust port, and</text>
+  <text x="92" y="456" font-family="system-ui, -apple-system, sans-serif" font-size="23" fill="#D4D8E2">shared spatial runtime.</text>
+  <text x="92" y="534" font-family="ui-monospace, monospace" font-size="16" fill="#9AA3B5">innvt.in · Quantum Realm → Phases → Universe · Local-First Sovereign Ecosystem</text>
 </svg>

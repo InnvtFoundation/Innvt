@@ -4,7 +4,7 @@ import { PENDING_HUMAN_INPUT, SITE_URL, siteConfig } from '@/lib/content/config'
 export const metadata: Metadata = {
   title: 'Trust — Innvt',
   description:
-    'Privacy, local-first sovereignty, zero third-party CDN tracking, hardened CSP headers, and honest open-source governance at Innvt.',
+    'Privacy, local-first sovereignty, zero third-party CDN tracking, hardened CSP headers, and honest Apache-2.0 open-source governance at Innvt.',
   alternates: {
     canonical: `${SITE_URL}/trust`,
   },
@@ -26,10 +26,10 @@ export const metadata: Metadata = {
 
 const trustPillars = [
   {
-    tag: 'Strict CSP · Zero unpkg.com',
+    tag: 'Strict CSP · Zero unpkg.com · HSTS',
     title: 'Zero Third-Party CDN Trackers',
     description:
-      'Runtime GPU detection uses a 100% local WebGL2 probe — eliminating third-party unpkg.com fetches completely. Fonts, scripts, icons, and social assets are served first-party behind hardened Nginx security headers and HSTS.',
+      'Runtime GPU detection uses a 100% local WebGL2 probe — eliminating third-party unpkg.com fetches completely. Fonts, scripts, icons, and social assets are served first-party behind hardened security headers and HSTS.',
   },
   {
     tag: 'Offline-Capable by Design',
@@ -44,22 +44,26 @@ const trustPillars = [
       'This official Innvt website repository is open-sourced under the Apache License, Version 2.0 (LICENSE) in InnvtFoundation/Innvt, with fail-closed zero-leak boundary guards keeping private core infrastructure strictly air-gapped.',
   },
   {
-    tag: 'SECURITY.md · Responsible Report',
+    tag: 'SECURITY.md · NSA CNSA 2.0',
     title: 'Private Security Disclosure',
-    description: `Dedicated private vulnerability disclosure channel is parameterized cleanly in lib/content/config.ts (${siteConfig.privateSecurityChannel ?? PENDING_HUMAN_INPUT}) and published prior to general launch.`,
+    description: `Security vulnerabilities are reported privately via GitHub Private Vulnerability Reporting in SECURITY.md; dedicated institutional contact remains cleanly parameterized in lib/content/config.ts (${siteConfig.privateSecurityChannel ?? PENDING_HUMAN_INPUT}).`,
   },
 ];
 
 export default function TrustPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="page-shell">
-      <div className="innvt-container py-12 md:py-16 space-y-12">
+    <main id="main-content" tabIndex={-1} className="page-shell--subpage">
+      <div className="subpage-nebula" aria-hidden="true" />
+      <div className="innvt-container py-10 md:py-16 space-y-12">
         <header className="max-w-4xl space-y-4">
           <p className="mono-kicker">Privacy, Security &amp; Open-Source Posture · /trust</p>
-          <h1 className="display-hero">Sovereign by Architecture, Transparent by Practice</h1>
+          <h1 className="display-hero gradient-gold">
+            Sovereign by Architecture, Transparent by Practice
+          </h1>
           <p className="text-base leading-7 text-[var(--text-secondary)] md:text-lg md:leading-8">
             Trust is enforced at the infrastructure level — from offline Rust inference and
-            air-gap-gated OS modules down to zero third-party CDN tracking on innvt.com.
+            air-gap-gated OS modules down to zero third-party CDN tracking on innvt.in and
+            innvt.com.
           </p>
         </header>
 

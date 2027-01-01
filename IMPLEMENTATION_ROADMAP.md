@@ -1,32 +1,21 @@
 # Innvt production roadmap
 
-The website is a Next.js 16 brand journey with four phase pages, accessible DOM content, GPU-aware visuals, static fallbacks, and a deployable Docker/Nginx stack. The old Option A research plan has been superseded.
+The website (`InnvtFoundation/Innvt`, Apache-2.0) is a Next.js `16.5.3` standalone abstract **Quantum Realm → Evolutionary Phases → Universe** WebGL experience showcasing Innvt's canonical products inside their respective Phases, paired with accessible DOM content, GPU-aware live WebGL (ON by default), graceful static fallbacks, and a hardened Traefik v3 / Docker deployment.
 
 ## Current implementation
 
-- Shared phase content and substantive project cards.
-- Navigation, phase exploration, motion preferences, and usable static fallback.
-- Position-derived visual crossfades, history restoration, quality-aware scene buffers, and inactive scene frame gating.
-- Generated route metadata, social assets, manifest, robots, sitemap, and health endpoint.
-- Optional browser/server/edge Sentry integration with build-time public configuration.
-- Docker standalone image, local HTTP full-stack mode, production HTTPS bootstrap, and renewal-triggered proxy reload.
-- Application verification, dependency audit, browser checks, and Docker proxy smoke checks in CI.
-- Current onboarding, architecture, testing, contribution, and deployment documentation.
+- 7-chapter full-viewport deep-space `#000000` + champagne-gold cosmic journey (`QuantumField` → `CinematicAtom` → `MolecularNetwork` → `OrbitalHarmony` → `GalacticExpanse` → **Spiral Galaxy to Desert Tree Morph**).
+- Phase-embedded belonging product showcases on `/` and dedicated `/genesis`, `/cultivation`, `/symbiosis`, `/horizon` phase galleries, plus `/technology`, `/products`, `/vision`, `/about`, `/trust`, `/contact`.
+- WebGL ON by default (adaptive Tiers 1–3 via zero-CDN local WebGL2 probe), Lenis desktop smooth scroll + gentle wheel settling + `rememberHomeScroll`, and automatic static fallback for missing WebGL2, reduced motion, context loss, or explicit `Still visual` toggle.
+- Hardened `next.config.ts` (HSTS, COOP, CORP, strict zero-`unpkg.com` CSP), Schema.org JSON-LD, generated `1200×630` deep-space OG PNGs, manifest, robots, sitemap, `/api/health`, and Apache-2.0 + NSA CNSA 2.0 `SECURITY.md` + `zero-leak-ci.yml`.
+- Dev showcase deployment pipeline for `https://dev.innvt.in` (`BlueServer-Dev` behind Traefik v3 `blue-edge` with zero host `80`/`443` binding).
 
-See [handover reconciliation](docs/handover-analysis.md) for the requirement-by-requirement analysis and final verification evidence. The historical June audit remains an earlier snapshot.
+See [CHECKLIST.md](CHECKLIST.md) and [handover reconciliation](docs/handover-analysis.md) for the canonical task ledger and baseline evidence.
 
-## Owner and deployment gates
+## Remaining external & production launch gates
 
-- Choose the source license and final public repository identity; the website's npm package remains private to prevent accidental publication.
-- Configure the public contact channel and private security/conduct reporting route.
-- Deploy to the actual Ubuntu VM after DNS is ready, issue real TLS certificates, and verify redirects and discovery routes over public HTTPS.
-- Run Certbot's staging renewal test and verify the Nginx reload path.
-- Verify a real production Sentry event when monitoring is enabled.
-- Record iOS Safari and Android Chrome real-device smoke checks, including reduced motion and animation performance.
-- Confirm at least one external social-preview rendering.
+- Supply verified public contact & private conduct reporting channels (`IW-Q7` / `IW-P2-09`) and live external product portal URLs (`IW-Q5`).
+- Complete real physical iOS Safari & Android Chrome smoke checks (`IW-P3-04`, held until Mac-First sign-off).
+- Execute production DNS/HTTPS/HSTS cutover (`innvt.in` / `innvt.com`), verify live TLS renewal, optional Sentry verification, and external social-preview checks (`IW-P3-05`–`IW-P3-08`).
 
-## Future scope
-
-Individual project detail pages require substantive reviewed content. Contact/intake workflows require an owner-defined public channel and conversion goal. Analytics beyond error monitoring and private backend systems remain separate product decisions.
-
-Do not add placeholder product pages, invented contact addresses, scientific results, licensing grants, or infrastructure claims to make the site appear more complete.
+Do not add invented contact addresses, unverified launch claims, or private backend/server code into this public OSS repository.

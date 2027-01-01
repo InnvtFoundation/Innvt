@@ -5,11 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Innvt — Build Beyond',
     short_name: 'Innvt',
     description:
-      'Official flagship corporate & umbrella website for Innvt: sovereign local-first Rust intelligence, shared spatial foundations, and nine canonical brands.',
+      'Innvt — Build Beyond: an abstract living journey from the Quantum Realm through four evolutionary phases to a shared universe.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#07080d',
-    theme_color: '#07080d',
+    background_color: '#000000',
+    theme_color: '#000000',
     icons: [
       {
         src: '/icon.svg',

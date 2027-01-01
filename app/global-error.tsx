@@ -19,8 +19,8 @@ export default function GlobalError({
       <body
         style={{
           margin: 0,
-          background: '#07080d',
-          color: '#f8fafc',
+          background: '#000000',
+          color: '#ffffff',
           fontFamily: 'system-ui, -apple-system, sans-serif',
         }}
       >
@@ -33,7 +33,7 @@ export default function GlobalError({
             INNVT · BUILD BEYOND
           </p>
           <h1 style={{ fontSize: 34, marginTop: 12 }}>The journey could not load.</h1>
-          <p style={{ color: '#c7cfdf', lineHeight: 1.6 }}>
+          <p style={{ color: '#d4d8e2', lineHeight: 1.6 }}>
             Please try again, or return to the beginning.
           </p>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 28 }}>
@@ -45,8 +45,8 @@ export default function GlobalError({
                 borderRadius: 999,
                 border: 'none',
                 background: '#e0be58',
-                color: '#0a0c12',
-                fontWeight: 600,
+                color: '#050608',
+                fontWeight: 700,
                 cursor: 'pointer',
               }}
             >
@@ -56,7 +56,7 @@ export default function GlobalError({
             <a
               href="/"
               style={{
-                color: '#f8fafc',
+                color: '#ffffff',
                 padding: '12px 18px',
                 borderRadius: 999,
                 border: '1px solid rgba(255,255,255,0.2)',

@@ -41,6 +41,8 @@ test('generated sitemap, robots, and manifest describe all 11 public routes', as
     short_name: 'Innvt',
     start_url: '/',
     display: 'standalone',
+    background_color: '#000000',
+    theme_color: '#000000',
   });
   for (const size of ['192x192', '512x512']) {
     const icon = manifest.icons.find((item: { sizes: string }) => item.sizes === size);
@@ -90,14 +92,17 @@ for (const path of paths) {
   });
 }
 
-test('health returns ok and direct responses enforce hardened CSP without unpkg.com', async ({
+test('health returns ok and direct responses enforce HSTS + hardened CSP without unpkg.com', async ({
   request,
 }) => {
   const response = await request.get('/api/health');
   expect(response.ok()).toBeTruthy();
   expect(await response.json()).toMatchObject({ ok: true, service: 'innvt-website' });
+  expect(response.headers()['strict-transport-security']).toContain('max-age=');
   expect(response.headers()['x-content-type-options']).toBe('nosniff');
   expect(response.headers()['x-frame-options']).toBe('SAMEORIGIN');
+  expect(response.headers()['cross-origin-opener-policy']).toBe('same-origin');
+  expect(response.headers()['cross-origin-resource-policy']).toBe('same-origin');
   expect(response.headers()['x-powered-by']).toBeUndefined();
   const csp = response.headers()['content-security-policy'] || '';
   expect(csp).toContain("default-src 'self'");
@@ -110,5 +115,5 @@ test('missing routes provide an accessible 404 return path', async ({ page }) =>
   await expect(page.locator('#main-content')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.getByRole('link', { name: 'Return to the full journey', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Innvt — Build Beyond' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Innvt', exact: true })).toBeVisible();
 });

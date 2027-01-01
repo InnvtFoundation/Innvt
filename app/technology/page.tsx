@@ -8,14 +8,14 @@ import { substrateFlowSteps, substratePillars } from '@/lib/content/substrate';
 export const metadata: Metadata = {
   title: 'Technology — Innvt',
   description:
-    'Innvt core intelligence and OS substrate: Ava Core (56+ offline specialist models + 5-zone MemKernel), Ava (Rust AI + Firecrawl), Omega OS, and Framework Spatial Glassmorphism runtime.',
+    'Innvt core intelligence and OS substrate: Ava Core (56+ offline specialist models + 5-zone MemKernel), Ava (Rust AI + Firecrawl), Omega OS, and Framework spatial runtime.',
   alternates: {
     canonical: `${SITE_URL}/technology`,
   },
   openGraph: {
     title: 'Technology — Innvt',
     description:
-      'Ava Core, Ava, Omega OS, and Framework — the sovereign Rust and Spatial Glassmorphism stack powering every Innvt product.',
+      'Ava Core, Ava, Omega OS, and Framework — the sovereign Rust and spatial stack powering every Innvt phase.',
     url: `${SITE_URL}/technology`,
     images: [{ url: '/og/technology.png', width: 1200, height: 630, alt: 'Innvt Technology' }],
   },
@@ -23,18 +23,19 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Technology — Innvt',
     description:
-      'Ava Core, Ava, Omega OS, and Framework — the sovereign Rust and Spatial Glassmorphism stack powering every Innvt product.',
+      'Ava Core, Ava, Omega OS, and Framework — the sovereign Rust and spatial stack powering every Innvt phase.',
     images: ['/og/technology.png'],
   },
 };
 
 export default function TechnologyPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="page-shell">
-      <div className="innvt-container py-12 md:py-16 space-y-12">
+    <main id="main-content" tabIndex={-1} className="page-shell--subpage">
+      <div className="subpage-nebula" aria-hidden="true" />
+      <div className="innvt-container py-10 md:py-16 space-y-12">
         <header className="max-w-4xl space-y-4">
           <p className="mono-kicker">Core Intelligence &amp; OS Substrate · /technology</p>
-          <h1 className="display-hero">The Vertical Stack Powering Every Innvt Product</h1>
+          <h1 className="display-hero gradient-gold">The Vertical Stack Powering Every Innvt Product</h1>
           <p className="text-base leading-7 text-[var(--text-secondary)] md:text-lg md:leading-8">
             Local-first by default, sovereign in memory, and compiled in Rust — our intelligence
             engine, operating system, and spatial runtime serve both offline independence and
@@ -42,7 +43,6 @@ export default function TechnologyPage() {
           </p>
         </header>
 
-        {/* Substrate-to-Ecosystem Runtime Flow */}
         <section
           aria-labelledby="architecture-flow-heading"
           className="glass-panel glass-panel--strong p-6 md:p-7 space-y-4"
@@ -63,7 +63,6 @@ export default function TechnologyPage() {
           </ol>
         </section>
 
-        {/* 4 Deep Substrate Pillars */}
         <section aria-labelledby="pillars-heading" className="space-y-5">
           <h2 id="pillars-heading" className="sr-only">
             Core Substrate Pillars
@@ -77,9 +76,9 @@ export default function TechnologyPage() {
 
         <section className="glass-panel p-6 md:p-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1.5">
-            <p className="mono-kicker">Next · Sovereign Brands</p>
+            <p className="mono-kicker">Next · Phase Ecosystem</p>
             <h2 className="text-2xl font-bold text-[var(--text-primary)]">
-              Explore the 9 Umbrella Products Built on This Stack
+              Explore the 10 Sovereign Brands Built on This Stack
             </h2>
           </div>
           <Link href="/products" className="btn-primary w-fit">

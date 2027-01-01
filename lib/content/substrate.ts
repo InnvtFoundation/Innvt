@@ -33,12 +33,12 @@ export const substrateFlowSteps: ArchitectureFlowStep[] = [
   {
     step: '03',
     title: '3. Omega OS & Framework',
-    summary: 'Jarvis-Grade OS Backbone · Spatial Glass Multi-Device Runtime',
+    summary: 'Jarvis-Grade OS Backbone · Shared Spatial Multi-Device Runtime',
   },
   {
     step: '04',
-    title: '4. 9 Umbrella Products',
-    summary: 'Sovereign Local + Cloud Apps, Spatial Metaverse Engine & Bevy Rust Game',
+    title: '4. Phase Ecosystem',
+    summary: '10 Sovereign Brands, Partner Dojos, Omniverse Engine & Bevy Rust Game',
   },
 ];
 
@@ -88,15 +88,15 @@ export const substratePillars: SubstratePillar[] = [
   {
     id: 'framework',
     name: 'Framework',
-    role: 'Spatial Glassmorphism Runtime',
-    shortRole: 'Spatial Glass Runtime',
+    role: 'Spatial Multi-Device Runtime',
+    shortRole: 'Spatial Runtime',
     shortDescription:
       'Shared multi-device UI & AI abstractions across desktop, mobile, tablet, foldable, watch & XR.',
     longDescription:
-      'Shared multi-device UI and platform runtime (InnvtSpatialShell and AI abstractions) engineered once for Desktop, Mobile, Tablet, Foldables, Wearables, Spatial/XR, and Web with Dark and Light Spatial Glassmorphism ergonomics.',
+      'Shared multi-device UI and platform runtime (InnvtSpatialShell and AI abstractions) engineered once for Desktop, Mobile, Tablet, Foldables, Wearables, Spatial/XR, and Web with ergonomic frosted glass design.',
     accentToken: 'var(--accent-corporate-platinum)',
     accentTextToken: 'var(--accent-corporate-platinum)',
     status: 'Active Development',
-    capabilities: ['Write Once Multi-Device', 'Dark + Light Glass', 'AI Abstractions'],
+    capabilities: ['Write Once Multi-Device', 'Frosted Spatial Glass', 'AI Abstractions'],
   },
 ];

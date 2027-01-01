@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import ProjectCard from '@/components/dom/ProjectCard';
@@ -12,34 +13,35 @@ export default function PhasePage({ phase }: PhasePageProps) {
   const nextPhase = phases.find((candidate) => candidate.number === phase.number + 1);
 
   return (
-    <main id="main-content" tabIndex={-1} className="page-shell">
-      <div className="innvt-container py-12 md:py-16 space-y-12">
+    <main id="main-content" tabIndex={-1} className="page-shell--subpage">
+      <div className="subpage-nebula" aria-hidden="true" />
+      <div className="innvt-container py-10 md:py-16 space-y-12">
         <div className="flex flex-wrap items-center gap-4">
           <Link
-            href="/vision"
-            className="mono-kicker inline-flex items-center gap-2 hover:underline"
-            aria-label="Back to Innvt Vision overview"
+            href="/"
+            className="mono-kicker inline-flex items-center gap-2 text-[var(--accent-gold-bright)] hover:underline"
+            aria-label="Back to Innvt cosmic journey"
           >
             <ArrowLeft size={16} aria-hidden="true" />
-            <span>Back to Vision</span>
+            <span>Back to Journey</span>
           </Link>
           <span className="mono-meta" aria-hidden="true">
             ·
           </span>
           <Link
-            href="/"
-            className="mono-meta hover:text-[var(--text-primary)] hover:underline"
-            aria-label="Back to Innvt home page"
+            href="/vision"
+            className="mono-meta hover:text-[var(--accent-gold-bright)] hover:underline"
+            aria-label="View Vision overview"
           >
-            Back to Home
+            Vision Overview
           </Link>
         </div>
 
         <header className="max-w-4xl space-y-4">
-          <p className="mono-kicker">
-            Phase 0{phase.number} · {phase.timeframe} · {phase.accent}
+          <p className="mono-kicker text-[var(--accent-gold-bright)]">
+            Phase 0{phase.number} · {phase.scaleLabel} · {phase.timeframe} · {phase.accent}
           </p>
-          <h1 className="display-hero">{phase.name}</h1>
+          <h1 className="display-hero gradient-gold">{phase.name}</h1>
           <p className="text-xl leading-8 text-[var(--text-primary)] md:text-2xl">
             {phase.headline}
           </p>
@@ -51,6 +53,29 @@ export default function PhasePage({ phase }: PhasePageProps) {
           </div>
         </header>
 
+        {/* Belonging Products Quick Constellation */}
+        <section className="space-y-3" aria-label={`Products and systems in ${phase.name}`}>
+          <p className="mono-kicker">Belonging Products &amp; Systems</p>
+          <div className="flex flex-wrap gap-2">
+            {phase.constellationProducts.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                className="cosmic-pill no-underline"
+                style={{ '--pill-accent': item.accentToken } as CSSProperties}
+              >
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.accentToken }}
+                  aria-hidden="true"
+                />
+                <span>{item.name}</span>
+                <span className="mono-meta text-[11px]">{item.role}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         <section className="glass-subpanel border-[var(--border-glass-strong)] p-6 md:p-7 space-y-2.5 max-w-4xl">
           <h2 className="mono-kicker">Current State</h2>
           <p className="text-sm leading-7 text-[var(--text-secondary)] md:text-base">
@@ -60,9 +85,9 @@ export default function PhasePage({ phase }: PhasePageProps) {
 
         <section className="space-y-6" aria-labelledby="projects-heading">
           <div className="space-y-2">
-            <p className="mono-kicker">Horizon constellation</p>
+            <p className="mono-kicker">Phase Constellation</p>
             <h2 id="projects-heading" className="section-heading">
-              What This Phase Builds
+              What {phase.name} Showcases &amp; Builds
             </h2>
           </div>
 
@@ -84,8 +109,8 @@ export default function PhasePage({ phase }: PhasePageProps) {
               </h2>
               <p className="max-w-3xl text-sm leading-6 text-[var(--text-secondary)]">
                 Early conceptual directions retained transparently on Innvt’s long-range R&amp;D
-                shelf while engineering focus centers on our 4 core substrate pillars and 9
-                canonical Umbrella products.
+                shelf while engineering focus centers on our 4 core substrate pillars and 10
+                canonical ecosystem brands.
               </p>
             </div>
             <div className="grid gap-5 md:grid-cols-2">

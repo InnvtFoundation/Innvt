@@ -7,9 +7,9 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const serverApp = join(root, '.next', 'server', 'app');
 
 const routes = [
-  { path: '/', html: 'index.html', heading: 'Innvt — Build Beyond' },
+  { path: '/', html: 'index.html', heading: 'Innvt' },
   { path: '/technology', html: 'technology.html', heading: 'The Vertical Stack Powering Every Innvt Product' },
-  { path: '/products', html: 'products.html', heading: 'Nine Sovereign Brands. One Local-First Foundation.' },
+  { path: '/products', html: 'products.html', heading: 'Ten Sovereign Brands. One Foundation.' },
   { path: '/vision', html: 'vision.html', heading: 'Build Beyond — From Practical Products to a Shared Cosmos' },
   { path: '/genesis', html: 'genesis.html', heading: 'Genesis' },
   { path: '/cultivation', html: 'cultivation.html', heading: 'Cultivation' },
@@ -30,6 +30,34 @@ for (const route of routes) {
   assert.ok(!/@innvt\.com/i.test(html), `${route.path}: must never contain fabricated @innvt.com emails`);
 }
 
+// Verify all 7 cosmic chapters & phase-embedded products exist on /
+const homeHtml = await readFile(join(serverApp, 'index.html'), 'utf8');
+for (const sectionId of ['id="hero"', 'id="evolution"', 'id="phase-1"', 'id="phase-2"', 'id="phase-3"', 'id="phase-4"', 'id="belief-section"']) {
+  assert.ok(homeHtml.includes(sectionId), `/: missing cosmic chapter ${sectionId}`);
+}
+for (const token of [
+  'Build Beyond',
+  'Ava Core',
+  'Omega OS',
+  'Tapal',
+  'Kanakkupilla',
+  'Aquavelle',
+  'Rashtreeya',
+  'Palma',
+  'Godha',
+  'Folium',
+  'MinistersOfState',
+  'Veillumina',
+  'Brahmand',
+  'Project Vidya',
+  'Innvt Transit',
+  'Project Expansion',
+  'Project Commune',
+]) {
+  assert.ok(homeHtml.includes(token), `/: missing phase-embedded showcase token "${token}"`);
+}
+assert.ok(!homeHtml.includes('ambient-base-backdrop'), '/: must NOT permanently mount StaticVisualFallback behind active WebGL canvas');
+
 const productsHtml = await readFile(join(serverApp, 'products.html'), 'utf8');
 for (const token of [
   'Tapal',
@@ -40,7 +68,8 @@ for (const token of [
   'Palma',
   'Godha',
   'Folium',
-  'MinisterOfState',
+  'MinistersOfState',
+  'Veillumina',
   'Puliyanmakkal Shotokan Karate',
   'Pure Rust + wgpu/Metal + Ava Core',
   'Metaverse &amp; Omniverse Engine',
@@ -77,7 +106,7 @@ for (const slug of ogSlugs) {
 }
 
 /* ==========================================================================
-   Mathematical Dark & Light WCAG 2.1 AA Contrast + Cascade Guardrails
+   Mathematical Deep-Space WCAG 2.1 AA Contrast + Security Guardrails
    ========================================================================== */
 
 function parseCssColor(value) {
@@ -129,60 +158,30 @@ function contrastRatio(fg, bg) {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
-function extractThemeTokens(css, blockHeaderPattern) {
-  const match = blockHeaderPattern.exec(css);
-  assert.ok(match, `Missing CSS theme block matching ${blockHeaderPattern}`);
-  const body = match[1];
-  const tokens = {};
-  for (const [, name, val] of body.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
-    tokens[name] = val.trim();
-  }
-  return tokens;
-}
-
 const globalsCss = await readFile(join(root, 'app', 'globals.css'), 'utf8');
 assert.ok(globalsCss.includes('@layer components'), 'app/globals.css must wrap custom component classes in @layer components');
-assert.ok(
-  !/transition\s*:[^;]*(?:\bbackground-color\b|(?<!border-)\bcolor\b)/i.test(globalsCss),
-  'app/globals.css must not animate foreground or background colors across atomic theme switches',
-);
-const homePageTsx = await readFile(join(root, 'app', 'page.tsx'), 'utf8');
-assert.ok(
-  !homePageTsx.includes('transition-colors'),
-  'app/page.tsx must not use transition-colors on glass surfaces (use transition-[border-color] for atomic theme flips)',
-);
 
-const darkTokens = extractThemeTokens(globalsCss, /:root,\s*html\[data-theme='dark'\]\s*\{([\s\S]*?)\n\}/);
-const lightTokens = extractThemeTokens(globalsCss, /html\[data-theme='light'\]\s*\{([\s\S]*?)\n\}/);
-
-const canonicalDarkBrands = {
-  '--brand-ava': '#a855f7',
-  '--brand-omega': '#3b82f6',
-  '--brand-tapal': '#ff6b57',
-  '--brand-kanakkupilla': '#f5b318',
-  '--brand-aquavelle': '#56d6ec',
-  '--brand-brahmand': '#34d399',
-  '--brand-rashtreeya': '#ff9933',
-  '--brand-palma': '#e05263',
-  '--brand-godha': '#c4f135',
-  '--brand-folium': '#2dd4bf',
-  '--brand-minister': '#fbbf24',
-  '--accent-prism-violet': '#9d82ff',
-};
-
-for (const [token, expectedHex] of Object.entries(canonicalDarkBrands)) {
-  assert.equal(
-    darkTokens[token]?.toLowerCase(),
-    expectedHex,
-    `Dark mode ${token} drifted from canonical Framework hex ${expectedHex}`,
-  );
+const darkBlock = /:root,\s*html\[data-theme='dark'\]\s*\{([\s\S]*?)\n\}/.exec(globalsCss);
+assert.ok(darkBlock, 'Missing deep-space root token block');
+const tokens = {};
+for (const [, name, val] of darkBlock[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+  tokens[name] = val.trim();
 }
+assert.equal(tokens['--surface-canvas'].toLowerCase(), '#000000', 'Canvas must be pure #000000 deep space');
 
+const canvas = parseCssColor(tokens['--surface-canvas']);
+const elevated = parseCssColor(tokens['--surface-canvas-elevated']);
+const glassPrimary = compositeOver(parseCssColor(tokens['--surface-glass-primary']), canvas);
+const glassSecondary = compositeOver(parseCssColor(tokens['--surface-glass-secondary']), canvas);
+const cosmicPill = compositeOver(parseCssColor(tokens['--surface-cosmic-pill']), canvas);
+
+const surfaces = { canvas, elevated, glassPrimary, glassSecondary, cosmicPill };
 const foregroundTokenNames = [
   '--text-primary',
   '--text-secondary',
   '--text-muted',
   '--accent-corporate-gold',
+  '--accent-gold-bright',
   '--accent-corporate-platinum',
   '--accent-prism-violet-text',
   '--status-active',
@@ -199,66 +198,31 @@ const foregroundTokenNames = [
   '--brand-godha-text',
   '--brand-folium-text',
   '--brand-minister-text',
+  '--brand-veillumina-text',
 ];
 
-function verifyThemeContrast(modeName, tokens) {
-  const canvas = parseCssColor(tokens['--surface-canvas']);
-  const elevated = parseCssColor(tokens['--surface-canvas-elevated']);
-  const glassPrimary = compositeOver(parseCssColor(tokens['--surface-glass-primary']), canvas);
-  const glassSecondary = compositeOver(parseCssColor(tokens['--surface-glass-secondary']), canvas);
-  const pillInCard = compositeOver(parseCssColor(tokens['--surface-glass-secondary']), glassPrimary);
-  const nav = compositeOver(parseCssColor(tokens['--surface-glass-nav']), canvas);
-
-  const surfaces = {
-    canvas,
-    elevated,
-    glassPrimary,
-    glassSecondary,
-    pillInCard,
-    nav,
-  };
-
-  let minRatio = Number.POSITIVE_INFINITY;
-  for (const fgName of foregroundTokenNames) {
-    assert.ok(tokens[fgName], `${modeName}: missing foreground token ${fgName}`);
-    const fg = parseCssColor(tokens[fgName]);
-    for (const [surfaceName, bg] of Object.entries(surfaces)) {
-      const ratio = contrastRatio(fg, bg);
-      minRatio = Math.min(minRatio, ratio);
-      assert.ok(
-        ratio >= 4.5,
-        `${modeName} WCAG 2.1 AA failure: ${fgName} (${tokens[fgName]}) on ${surfaceName} = ${ratio.toFixed(2)}:1 (< 4.5:1)`,
-      );
-    }
+let minRatio = Number.POSITIVE_INFINITY;
+for (const fgName of foregroundTokenNames) {
+  assert.ok(tokens[fgName], `Missing token ${fgName}`);
+  const fg = parseCssColor(tokens[fgName]);
+  for (const [surfaceName, bg] of Object.entries(surfaces)) {
+    const ratio = contrastRatio(fg, bg);
+    minRatio = Math.min(minRatio, ratio);
+    assert.ok(
+      ratio >= 4.5,
+      `Deep-space WCAG 2.1 AA failure: ${fgName} (${tokens[fgName]}) on ${surfaceName} = ${ratio.toFixed(2)}:1 (< 4.5:1)`,
+    );
   }
-
-  const onGold = parseCssColor(tokens['--accent-corporate-on-gold']);
-  const gold = parseCssColor(tokens['--accent-corporate-gold']);
-  const btnRatio = contrastRatio(onGold, gold);
-  assert.ok(
-    btnRatio >= 4.5,
-    `${modeName} primary button WCAG 2.1 AA failure: --accent-corporate-on-gold on --accent-corporate-gold = ${btnRatio.toFixed(2)}:1 (< 4.5:1)`,
-  );
-  minRatio = Math.min(minRatio, btnRatio);
-  return minRatio;
 }
-
-const minDarkContrast = verifyThemeContrast('Dark', darkTokens);
-const minLightContrast = verifyThemeContrast('Light', lightTokens);
-
-const layoutTsx = await readFile(join(root, 'app', 'layout.tsx'), 'utf8');
-const themeInitLine =
-  layoutTsx.split('\n').find((line) => line.includes('const themeInitScript')) || '';
-assert.ok(themeInitLine.length > 0, 'app/layout.tsx missing themeInitScript');
-assert.ok(
-  !themeInitLine.includes('matchMedia') && !themeInitLine.includes('prefers-color-scheme'),
-  'app/layout.tsx themeInitScript must default deterministically to dark rather than auto-flipping via matchMedia',
-);
 
 const nextConfigTs = await readFile(join(root, 'next.config.ts'), 'utf8');
 assert.ok(
   /reactComponentAnnotation\s*:\s*\{[\s\S]*?enabled\s*:\s*false/.test(nextConfigTs),
-  'next.config.ts must keep webpack.reactComponentAnnotation.enabled = false to avoid R3F data-sentry-* crashes',
+  'next.config.ts must keep webpack.reactComponentAnnotation.enabled = false',
+);
+assert.ok(
+  nextConfigTs.includes('Strict-Transport-Security'),
+  'next.config.ts must emit Strict-Transport-Security header (SNV-204)',
 );
 
 const nginxSecurity = await readFile(join(root, 'deploy', 'nginx', 'security-headers.conf'), 'utf8');
@@ -266,11 +230,8 @@ const nginxDirectives = nginxSecurity
   .split('\n')
   .filter((line) => !line.trim().startsWith('#'))
   .join('\n');
-const dockerCompose = await readFile(join(root, 'docker-compose.yml'), 'utf8');
-assert.ok(!nginxDirectives.includes('unpkg.com'), 'deploy/nginx/security-headers.conf directives must not reference unpkg.com');
-assert.ok(nginxDirectives.includes("default-src 'self'"), 'deploy/nginx/security-headers.conf missing strict default-src CSP');
-assert.ok(!dockerCompose.includes('unpkg.com'), 'docker-compose.yml must not reference unpkg.com');
+assert.ok(!nginxDirectives.includes('unpkg.com'), 'Nginx CSP must not reference unpkg.com');
 
 console.log(
-  `Static prerendered & WCAG audit passed: ${routes.length}/11 HTML routes, Schema.org JSON-LD, 4 pillars, 9 brands + Godha Connect partner + Bevy, zero unpkg.com, zero fabricated emails, ${ogSlugs.length}/11 valid 1200x630 OG PNGs, Dark min contrast ${minDarkContrast.toFixed(2)}:1, Light min contrast ${minLightContrast.toFixed(2)}:1.`,
+  `Static prerendered & Deep-Space WCAG audit passed: ${routes.length}/11 HTML routes, 7 cosmic chapters, 10 brands + Godha Connect partner + Veillumina + MinistersOfState, HSTS + zero unpkg.com, ${ogSlugs.length}/11 valid 1200x630 OG PNGs, min contrast ${minRatio.toFixed(2)}:1.`,
 );

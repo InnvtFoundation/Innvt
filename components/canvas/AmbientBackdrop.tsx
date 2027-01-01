@@ -8,14 +8,21 @@ import { useVisualMode } from '@/components/shared/VisualModeProvider';
 
 const LazyWebGLScene = dynamic(() => import('./Scene'), {
   ssr: false,
-  loading: () => <StaticVisualFallback reason="ambient-loading" />,
+  loading: () => (
+    <div
+      className="canvas-container bg-black"
+      aria-hidden="true"
+      data-testid="cosmic-canvas-loading"
+    />
+  ),
 });
 
 /**
- * Lazy-loaded ambient visual backdrop.
+ * Full-viewport living Quantum -> Phases -> Universe WebGL canvas.
  *
- * Reduced-motion, Still Mode, and Tier-0 visitors render the pure CSS/SVG
- * Spatial Glassmorphism backdrop without downloading Three.js or React Three Fiber.
+ * Runs ON BY DEFAULT on load whenever WebGL2 is available (adaptive Tiers 1–3).
+ * Falls back gracefully to StaticVisualFallback ONLY when WebGL2 is genuinely
+ * absent, prefers-reduced-motion is enabled, or Still visual mode is selected.
  */
 export default function AmbientBackdrop() {
   const reducedMotion = useReducedMotion();
@@ -30,8 +37,18 @@ export default function AmbientBackdrop() {
     return <StaticVisualFallback reason="still-mode" />;
   }
 
-  if (isLoading || use2DFallback || !qualitySettings || qualitySettings.tier === 0) {
-    return <StaticVisualFallback reason={isLoading ? 'gpu-probing' : 'gpu-fallback'} />;
+  if (isLoading) {
+    return (
+      <div
+        className="canvas-container bg-black"
+        aria-hidden="true"
+        data-testid="cosmic-canvas-loading"
+      />
+    );
+  }
+
+  if (use2DFallback || !qualitySettings || qualitySettings.tier === 0) {
+    return <StaticVisualFallback reason="gpu-fallback" />;
   }
 
   return (

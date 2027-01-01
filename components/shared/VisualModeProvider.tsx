@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useSyncExternalStore, type Reac
 import { readLocalValue, writeLocalValue } from '@/lib/browser-storage';
 import { useReducedMotion } from './useReducedMotion';
 
-export type VisualMode = 'ambient' | 'static' | 'webgl';
+export type VisualMode = 'live' | 'static' | 'webgl';
 
 const VISUAL_STORAGE_KEY = 'innvt-visual-mode';
 const VISUAL_EVENT = 'innvt-visual-mode-change';
@@ -18,13 +18,13 @@ interface VisualModeContextValue {
 const VisualModeContext = createContext<VisualModeContextValue | null>(null);
 
 function getClientVisualMode(): VisualMode {
-  if (typeof window === 'undefined') return 'ambient';
+  if (typeof window === 'undefined') return 'live';
   const param = new URLSearchParams(window.location.search).get('visual');
   if (param === 'static') return 'static';
   if (param === 'webgl') return 'webgl';
   const saved = readLocalValue(VISUAL_STORAGE_KEY);
-  if (saved === 'static' || saved === 'ambient') return saved;
-  return 'ambient';
+  if (saved === 'static') return 'static';
+  return 'live';
 }
 
 function subscribeVisualMode(callback: () => void) {
@@ -49,14 +49,14 @@ export function VisualModeProvider({ children }: { children: ReactNode }) {
   const mode = useSyncExternalStore<VisualMode>(
     subscribeVisualMode,
     getClientVisualMode,
-    () => 'ambient',
+    () => 'live',
   );
 
   const effectiveStatic = reducedMotion || mode === 'static';
 
   const toggleStillMode = useCallback(() => {
     const current = getClientVisualMode();
-    const next: 'ambient' | 'static' = current === 'static' ? 'ambient' : 'static';
+    const next: 'live' | 'static' = current === 'static' ? 'live' : 'static';
     writeLocalValue(VISUAL_STORAGE_KEY, next);
     if (typeof window !== 'undefined' && window.location.search.includes('visual=')) {
       const url = new URL(window.location.href);

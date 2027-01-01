@@ -19,7 +19,7 @@ export function buildOrganizationJsonLd() {
         },
         slogan: 'Build Beyond',
         description:
-          'Innvt architects sovereign local-first Rust intelligence (Ava Core, Ava, Omega OS), shared Spatial Glassmorphism foundations (Framework), and human-centered products across communication, personal wealth, commerce, real-physics spatial metaverse, civic literacy, family heritage, sports, verified identity, and simulation.',
+          'Innvt architects sovereign local-first Rust intelligence (Ava Core, Ava, Omega OS), shared spatial foundations (Framework), and human-centered products across an evolutionary journey from the Quantum Realm through Genesis, Cultivation, Symbiosis, and Horizon.',
       },
       {
         '@type': 'WebSite',
@@ -48,7 +48,7 @@ export function buildOrganizationJsonLd() {
       {
         '@type': 'ItemList',
         '@id': `${SITE_URL}/#products`,
-        name: 'Innvt Umbrella Product Portfolio',
+        name: 'Innvt Phase Product Ecosystem',
         itemListElement: umbrellaProducts.map((product, index) => ({
           '@type': 'ListItem',
           position: index + 1,

@@ -17,7 +17,8 @@ export type ProductSlug =
   | 'palma'
   | 'godha'
   | 'folium'
-  | 'minister-of-state';
+  | 'ministers-of-state'
+  | 'veillumina';
 
 export interface InnvtSiteConfig {
   canonicalSiteUrl: string;
@@ -40,7 +41,7 @@ export interface InnvtSiteConfig {
 export const siteConfig: InnvtSiteConfig = {
   canonicalSiteUrl: SITE_URL,
   alternateHost: 'www.innvt.com',
-  hostingTarget: 'Ubuntu VM (Docker Standalone + Nginx + Certbot)',
+  hostingTarget: 'Next.js 16.5.3 Standalone (Traefik v3 / Docker)',
   sourceLicense: 'Apache-2.0',
   githubOrgUrl: 'https://github.com/InnvtFoundation',
   websiteRepoUrl: 'https://github.com/InnvtFoundation/Innvt',
@@ -56,7 +57,8 @@ export const siteConfig: InnvtSiteConfig = {
     palma: null,
     godha: null,
     folium: null,
-    'minister-of-state': null,
+    'ministers-of-state': null,
+    veillumina: null,
   },
 };
 
@@ -66,6 +68,13 @@ export interface NavItem {
 }
 
 export const primaryNavItems: NavItem[] = [
+  { label: 'Genesis', href: '/genesis' },
+  { label: 'Cultivation', href: '/cultivation' },
+  { label: 'Symbiosis', href: '/symbiosis' },
+  { label: 'Horizon', href: '/horizon' },
+];
+
+export const secondaryNavItems: NavItem[] = [
   { label: 'Technology', href: '/technology' },
   { label: 'Products', href: '/products' },
   { label: 'Vision', href: '/vision' },

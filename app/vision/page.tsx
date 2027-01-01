@@ -8,7 +8,7 @@ import { desertTreeBelief, phases } from '@/lib/content/vision';
 export const metadata: Metadata = {
   title: 'Vision — Innvt',
   description:
-    'Innvt’s Build Beyond four-horizon master vision: Genesis, Cultivation, Symbiosis, and Horizon — honestly distinguishing active development from long-range research.',
+    'Innvt’s Build Beyond four-horizon master vision: Genesis, Cultivation, Symbiosis, and Horizon — from the Quantum Realm to a shared universe.',
   alternates: {
     canonical: `${SITE_URL}/vision`,
   },
@@ -30,15 +30,18 @@ export const metadata: Metadata = {
 
 export default function VisionPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="page-shell">
-      <div className="innvt-container py-12 md:py-16 space-y-12">
+    <main id="main-content" tabIndex={-1} className="page-shell--subpage">
+      <div className="subpage-nebula" aria-hidden="true" />
+      <div className="innvt-container py-10 md:py-16 space-y-12">
         <header className="max-w-4xl space-y-4">
-          <p className="mono-kicker">Master Vision · /vision · Preserving Four Horizons</p>
-          <h1 className="display-hero">Build Beyond — From Practical Products to a Shared Cosmos</h1>
+          <p className="mono-kicker">Master Vision · /vision · Four Evolutionary Phases</p>
+          <h1 className="display-hero gradient-gold">
+            Build Beyond — From Practical Products to a Shared Cosmos
+          </h1>
           <p className="text-base leading-7 text-[var(--text-secondary)] md:text-lg md:leading-8">
-            Innvt compounds across four honest horizons. Each phase earns the operational strength
-            and institutional trust needed to build the next — never mistaking long-range research
-            aspirations for launched systems.
+            Innvt compounds across four honest horizons — moving from Atomic foundations in Genesis
+            through Molecular Cultivation, Solar Symbiosis, and Galactic Horizon. Each phase earns
+            the operational strength and institutional trust needed to build the next.
           </p>
         </header>
 
@@ -51,14 +54,12 @@ export default function VisionPage() {
               key={phase.slug}
               className="glass-card justify-between gap-5"
               style={
-                phase.number === 1
-                  ? { borderColor: 'var(--border-glass-strong)' }
-                  : undefined
+                phase.number === 1 ? { borderColor: 'var(--border-glass-strong)' } : undefined
               }
             >
               <div className="space-y-3">
                 <p className="mono-kicker">
-                  Phase 0{phase.number} · {phase.href} · {phase.timeframe}
+                  Phase 0{phase.number} · {phase.scaleLabel} · {phase.timeframe}
                 </p>
                 <h3 className="text-2xl font-bold text-[var(--text-primary)]">
                   {phase.name} — {phase.accent}
@@ -88,7 +89,10 @@ export default function VisionPage() {
           </h2>
           <p className="text-sm leading-7 text-[var(--text-secondary)]">
             Early exploratory concepts are preserved honestly on our{' '}
-            <Link href="/genesis#explorations-heading" className="text-[var(--accent-corporate-gold)] underline">
+            <Link
+              href="/genesis#explorations-heading"
+              className="text-[var(--accent-corporate-gold)] underline"
+            >
               Genesis R&amp;D shelf
             </Link>
             : Dionysus (Indian event ecosystem), Innvt Education (academic review and research
@@ -101,7 +105,7 @@ export default function VisionPage() {
         <section className="glass-panel glass-panel--strong px-6 py-9 text-center md:px-12">
           <div className="mx-auto max-w-3xl space-y-3">
             <p className="mono-kicker">Our Belief</p>
-            <blockquote className="text-xl font-semibold leading-snug text-[var(--text-primary)] md:text-2xl">
+            <blockquote className="gradient-gold text-xl font-semibold leading-snug md:text-2xl">
               &ldquo;{desertTreeBelief.quote}&rdquo;
             </blockquote>
             <p className="text-sm leading-6 text-[var(--text-secondary)]">

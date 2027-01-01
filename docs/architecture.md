@@ -1,36 +1,43 @@
 # Website architecture
 
-The website runs on **Next.js 16 App Router**, **React 19**, **TypeScript**, and **Tailwind CSS 4**, implementing Innvt’s approved **Spatial Glassmorphism** design system in **Dark and Light modes** (official Figma file `Innvt`, key `g53FDVYQKmLkNDqQlEowaY`).
+The website runs on **Next.js `16.5.3` App Router**, **React 19**, **TypeScript**, **Tailwind CSS 4**, **Three.js / React Three Fiber**, and **Lenis**, delivering Innvt’s abstract **`#000000` deep-space + champagne-gold (`#d4af37 → #f4e4c1`) Quantum Realm → Phases → Universe** living WebGL experience (official Figma file `Innvt`, key `g53FDVYQKmLkNDqQlEowaY`).
 
-## Content & Umbrella Data Model
+## Cosmic Scale & Phase-Embedded Content Model
 
 Modular content lives under `lib/content/`:
-- `config.ts` — Canonical site URL and `[PENDING HUMAN INPUT]` parameterized config for external portal URLs, contact/security/conduct channels, and source license.
-- `substrate.ts` — Core Intelligence & OS Substrate (**Ava Core**, **Ava**, **Omega OS**, **Framework**) and 4-stage runtime flow.
-- `products.ts` — Nine Sovereign Umbrella Brands across Innvt's canonical 5-Category Organization Taxonomy: Category 1 Applications (`Tapal`, `Kanakkupilla`, `Aquavelle`, `Rashtreeya`, `Palma`, `Godha`, `Folium` on `Framework`), Category 2 Intelligence & OS (`Ava Core`, `Ava`, `Omega OS`), Category 3 Metaverse & Omniverse Engine (`Brahmand` — pure Rust + `wgpu`/Metal + Ava), Category 4 Games & Game Engine (`MinisterOfState` — Bevy pure Rust + Ava Core), and Category 5 Websites & Partner Portals (`InnvtWebsite`, `Puliyanmakkal Shotokan Karate` via `Godha Connect`).
-- `vision.ts` — Four-horizon Build Beyond arc (`/genesis`, `/cultivation`, `/symbiosis`, `/horizon`), Desert-Tree ethos, five founding disciplines, and Long-Range R&D shelf (`Dionysus`, `Innvt Education`, `Innvt Journey`, `Innvt Reminiscence`).
+- `config.ts` — Canonical site URL, Apache-2.0 / `InnvtFoundation/Innvt` identity, and `[PENDING HUMAN INPUT]` parameterized config for unconfirmed contact/conduct channels and product portal URLs.
+- `substrate.ts` — Core Intelligence & OS Substrate (**Ava Core**, **Ava**, **Omega OS**, **Framework**) showcased inside `#evolution` and `/technology`.
+- `products.ts` — Ten Sovereign Ecosystem Brands (**Tapal**, **Kanakkupilla**, **Aquavelle**, **Brahmand**, **Rashtreeya**, **Palma**, **Godha** + Flagship Partner #1 **Puliyanmakkal Shotokan Karate** via `Godha Connect`, **Folium**, **MinistersOfState**, **Veillumina**).
+- `vision.ts` — Four evolutionary Phases (`Genesis` [Atomic], `Cultivation` [Molecular], `Symbiosis` [Solar + `Brahmand` Solar System bridge], `Horizon` [Galactic + `Brahmand` Omniverse Engine]), each carrying its `constellationProducts` embedded directly in its homepage cosmic chapter and expanded on `/genesis`, `/cultivation`, `/symbiosis`, `/horizon`, plus the Desert-Tree ethos and Long-Range R&D shelf (`Dionysus`, `Innvt Education`, `Innvt Journey`, `Innvt Reminiscence`).
 - `jsonld.ts` — Schema.org `Organization`, `WebSite`, and `ItemList` structured data graph.
 
-## Rendering, Theme & Visual Boundaries
+## Rendering, WebGL & Scroll Boundaries
 
 ```text
-RootLayout (Server Component + Zero-FOUC Theme Init + JSON-LD)
-  ThemeProvider (Dark / Light Spatial Glassmorphism)
-    VisualModeProvider (Ambient / Still Mode + ?visual=static|webgl + prefers-reduced-motion)
-      GPUDetectionProvider (100% local WebGL2 probe — zero unpkg.com)
-        StaticVisualFallback (always-ready CSS/SVG Spatial Glass backdrop)
-        SiteHeader (sticky frosted nav, Theme toggle, Still Mode toggle, Mobile drawer)
-        Route Server Component (/, /technology, /products, /vision, /genesis..horizon, /about, /trust, /contact)
-          Home only: AmbientBackdrop -> next/dynamic(Scene, { ssr: false }) when WebGL opted-in/capable
-        SiteFooter (4-column responsive glass footer with flex-wrap legal bar)
+RootLayout (Pure #000000 Deep Space + Schema.org JSON-LD)
+  VisualModeProvider (Live WebGL by default · Still visual toggle · ?visual=static)
+    GPUDetectionProvider (100% local zero-CDN WebGL2 probe · Adaptive Tiers 1–3)
+      SmoothScroll (Lenis desktop wheel on '/' + rememberHomeScroll restoration)
+        SiteHeader (Floating transparent cosmic nav · Phases + Still visual toggle)
+        Route Component
+          Home ('/'): CosmicJourneyHome
+            AmbientBackdrop -> next/dynamic(Scene, { ssr: false }) ON BY DEFAULT
+              ScaleJourneyManager -> QuantumField -> CinematicAtom -> MolecularNetwork
+                                  -> OrbitalHarmony -> GalacticExpanse (Galaxy -> Tree Morph)
+            CosmicScaleRail (right-edge elevation rail)
+            7 Full-Viewport Open-Canvas Chapters (#hero .. #belief-section)
+          Subpages (/genesis..horizon, /products, /technology, /vision, /about, /trust, /contact):
+            Pure CSS .subpage-nebula (zero Three.js bundle)
+        SiteFooter (Deep-space #040507 footer)
+      .noise-overlay (subtle film-grain texture)
 ```
 
-- **Server-First Homepage:** `app/page.tsx` is a Server Component. Reduced-motion, Still Mode, and Tier-0 visitors never download Three.js or React Three Fiber chunks.
-- **Zero Third-Party CDN Dependencies:** `lib/gpu-detection.ts` probes WebGL2 locally without external benchmark JSON requests, allowing `https://unpkg.com` to be removed completely from Nginx and Next.js CSP headers.
-- **Native Predictable Scroll:** Standard browser scrolling is preserved across desktop, tablet, mobile, touch, keyboard, and anchor navigation; ambient WebGL scene crossfades observe `window.scrollY` passively.
+- **WebGL ON by Default:** Launches automatically on Tiers 1–3 whenever WebGL2 exists. Falls back to `StaticVisualFallback` ONLY when WebGL2 is absent, `prefers-reduced-motion: reduce` is enabled, WebGL context is lost, or the visitor explicitly switches to `Still visual`.
+- **Zero Third-Party CDN Dependencies:** `lib/gpu-detection.ts` probes WebGL2 locally without external benchmark JSON requests (`https://unpkg.com` permanently eliminated from code, Next.js headers, and Nginx CSP).
+- **Hardened Security Headers:** `next.config.ts` emits HSTS (`max-age=63072000; includeSubDomains`), COOP, CORP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, and strict zero-`unpkg.com` CSP.
 
 ## Assets, Discovery & Deployment
 
 - Official sculptural Innvt emblem lives in `docs/assets/innvt-emblem.svg`, `public/innvt-emblem.svg`, `public/icon.svg`, `public/apple-icon.svg`, and `components/dom/InnvtEmblem.tsx`.
-- `scripts/generate-assets.mjs` generates all 11 `1200×630` PNG social previews and `180`/`192`/`512` PNG icons cleanly via Sharp.
-- Multi-stage standalone Docker container (`node:22-alpine`, non-root `nextjs`), pinned Nginx `1.30.5-alpine` with dynamic Docker DNS upstream resolution and marker-based Certbot renewal reload (`certbot/certbot:v5.8.0`). See [deployment](deployment.md) and [testing](testing.md).
+- `scripts/generate-assets.mjs` generates all 11 deep-space `1200×630` PNG social previews and `180`/`192`/`512` PNG icons cleanly via Sharp (`0.35.6`).
+- Multi-stage standalone Docker container (`node:22-alpine`, non-root `nextjs` UID `1001`, `:3000`, `/api/health`) deployed behind Traefik v3 `blue-edge` on `https://dev.innvt.in` (zero host `80`/`443` binding) or Nginx `1.30.5-alpine` in standalone smoke/VM mode. See [deployment](deployment.md) and [testing](testing.md).

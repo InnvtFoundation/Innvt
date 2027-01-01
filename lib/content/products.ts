@@ -12,6 +12,7 @@ export interface UmbrellaProduct {
   brandTextToken: string;
   stackLabel: string;
   status: LifecycleStatus;
+  primaryPhase: 'genesis' | 'cultivation' | 'symbiosis' | 'horizon';
   portalUrl: string | null;
   portalLabel: string;
   legacyNote?: string;
@@ -42,6 +43,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     brandTextToken: 'var(--brand-tapal-text)',
     stackLabel: 'Framework + Ava FFI',
     status: 'Active Development',
+    primaryPhase: 'genesis',
     portalUrl: siteConfig.productPortalUrls.tapal,
     portalLabel: siteConfig.productPortalUrls.tapal ? 'Open Tapal Portal' : `Portal: ${PENDING_HUMAN_INPUT}`,
     legacyNote: 'Supersedes earlier internal Innvt Drop messaging concept.',
@@ -59,6 +61,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     brandTextToken: 'var(--brand-kanakkupilla-text)',
     stackLabel: 'Framework + Ava FFI',
     status: 'Active Development',
+    primaryPhase: 'genesis',
     portalUrl: siteConfig.productPortalUrls.kanakkupilla,
     portalLabel: siteConfig.productPortalUrls.kanakkupilla
       ? 'Open Kanakkupilla Portal'
@@ -77,6 +80,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     brandTextToken: 'var(--brand-aquavelle-text)',
     stackLabel: 'Framework + Ava FFI',
     status: 'Active Development',
+    primaryPhase: 'genesis',
     portalUrl: siteConfig.productPortalUrls.aquavelle,
     portalLabel: siteConfig.productPortalUrls.aquavelle
       ? 'Open Aquavelle Portal'
@@ -96,6 +100,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     brandTextToken: 'var(--brand-brahmand-text)',
     stackLabel: 'Pure Rust + wgpu/Metal + Ava Core',
     status: 'Active Development',
+    primaryPhase: 'horizon',
     portalUrl: siteConfig.productPortalUrls.brahmand,
     portalLabel: siteConfig.productPortalUrls.brahmand
       ? 'Open Brahmand Portal'
@@ -115,6 +120,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     brandTextToken: 'var(--brand-rashtreeya-text)',
     stackLabel: 'Framework + Ava + MemKernel',
     status: 'Active Development',
+    primaryPhase: 'genesis',
     portalUrl: siteConfig.productPortalUrls.rashtreeya,
     portalLabel: siteConfig.productPortalUrls.rashtreeya
       ? 'Open Rashtreeya Portal'
@@ -134,6 +140,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     brandTextToken: 'var(--brand-palma-text)',
     stackLabel: 'Framework + Ava + MemKernel',
     status: 'Active Development',
+    primaryPhase: 'genesis',
     portalUrl: siteConfig.productPortalUrls.palma,
     portalLabel: siteConfig.productPortalUrls.palma ? 'Open Palma Portal' : `Portal: ${PENDING_HUMAN_INPUT}`,
     legacyNote: 'Evolves earlier Genesis Hestia family concept.',
@@ -152,6 +159,7 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     brandTextToken: 'var(--brand-godha-text)',
     stackLabel: 'Framework + Ava + Godha Connect',
     status: 'Active Development',
+    primaryPhase: 'genesis',
     portalUrl: siteConfig.productPortalUrls.godha,
     portalLabel: siteConfig.productPortalUrls.godha ? 'Open Godha Portal' : `Portal: ${PENDING_HUMAN_INPUT}`,
     legacyNote: 'Evolves earlier Genesis Innvt Sports concept.',
@@ -170,27 +178,49 @@ export const umbrellaProducts: UmbrellaProduct[] = [
     brandTextToken: 'var(--brand-folium-text)',
     stackLabel: 'Framework + Ava FFI',
     status: 'Active Development',
+    primaryPhase: 'genesis',
     portalUrl: siteConfig.productPortalUrls.folium,
     portalLabel: siteConfig.productPortalUrls.folium ? 'Open Folium Portal' : `Portal: ${PENDING_HUMAN_INPUT}`,
     legacyNote: 'Evolves earlier Genesis Yggdrasil identity concept.',
   },
   {
-    slug: 'minister-of-state',
-    name: 'MinisterOfState',
+    slug: 'ministers-of-state',
+    name: 'MinistersOfState',
     category: 'Bevy Rust Governance Game',
     shortCategory: 'Bevy Rust Game',
     tagline: 'Bevy pure-Rust political & governance strategy simulation.',
     shortDescription:
-      'Upcoming Bevy pure-Rust political & governance simulation linked with Rashtreeya.',
+      'Pure-Rust Bevy political & governance simulation linked with Rashtreeya.',
     longDescription:
-      'Upcoming Bevy pure-Rust political and governance strategy simulation powered natively by Ava, Ava Core, and MemKernel, linked directly and indirectly with Rashtreeya under the Innvt umbrella.',
+      'Pure-Rust Bevy political and governance strategy simulation powered natively by Ava, Ava Core, and MemKernel for desktop and mobile platforms, linked directly and indirectly with Rashtreeya under the Innvt umbrella.',
     brandToken: 'var(--brand-minister)',
     brandTextToken: 'var(--brand-minister-text)',
     stackLabel: 'Bevy Pure Rust + Ava Core',
     status: 'Upcoming',
-    portalUrl: siteConfig.productPortalUrls['minister-of-state'],
-    portalLabel: siteConfig.productPortalUrls['minister-of-state']
-      ? 'Open MinisterOfState Portal'
+    primaryPhase: 'genesis',
+    portalUrl: siteConfig.productPortalUrls['ministers-of-state'],
+    portalLabel: siteConfig.productPortalUrls['ministers-of-state']
+      ? 'Open MinistersOfState Portal'
+      : `Portal: ${PENDING_HUMAN_INPUT}`,
+  },
+  {
+    slug: 'veillumina',
+    name: 'Veillumina',
+    category: 'Active Incubation Brand',
+    shortCategory: 'Incubation Brand',
+    tagline: 'Faceted light & emerging brand incubation under the Innvt ecosystem.',
+    shortDescription:
+      'Active incubation brand exploring next-generation craft and luminous digital expression.',
+    longDescription:
+      'Active incubation brand under VeilluminaFoundation exploring next-generation craft, visual identity, and emerging product concepts nurtured alongside Innvt’s Genesis foundation.',
+    brandToken: 'var(--brand-veillumina)',
+    brandTextToken: 'var(--brand-veillumina-text)',
+    stackLabel: 'Next.js Showcase · Incubation',
+    status: 'Upcoming',
+    primaryPhase: 'genesis',
+    portalUrl: siteConfig.productPortalUrls.veillumina,
+    portalLabel: siteConfig.productPortalUrls.veillumina
+      ? 'Open Veillumina Portal'
       : `Portal: ${PENDING_HUMAN_INPUT}`,
   },
 ];

@@ -62,7 +62,7 @@ export function GPUDetectionProvider({ children }: { children: ReactNode }) {
       if (mode === 'webgl') {
         const tier: QualityTier = isWebGLSupported() ? 1 : 0;
         setQualityTier(tier);
-        apply({ tier, type: 'FALLBACK', gpu: 'qa-webgl' }, getQualityPreset(tier));
+        apply({ tier, type: 'SOFTWARE_WEBGL2', gpu: 'qa-webgl' }, getQualityPreset(tier));
         return;
       }
       try {

@@ -18,8 +18,8 @@ interface ScaleJourneyManagerProps {
 }
 
 /**
- * Position-derived ambient cosmic crossfades synced natively to window.scrollY
- * (zero GSAP ScrollTrigger or wheel-hijacking dependency).
+ * Restored 1:1 Quantum -> Atomic -> Molecular -> Solar -> Galactic -> Desert-Tree
+ * scale journey manager derived directly from measured 7-chapter DOM positions.
  */
 export function ScaleJourneyManager({
   qualitySettings,
@@ -52,7 +52,7 @@ export function ScaleJourneyManager({
     gl.domElement.dataset.quantumParticles = String(qualitySettings.particleCount.quantum);
     gl.domElement.dataset.galacticParticles = String(qualitySettings.particleCount.galactic);
 
-    const syncActiveScenes = () => {
+    const syncDataset = () => {
       quantumVisible.current = quantumMorphRef.current < 1;
       atomicVisible.current = atomicTransRef.current > 0 && atomicNextRef.current < 1;
       molecularVisible.current = molecularTransRef.current > 0 && molecularNextRef.current < 1;
@@ -65,14 +65,17 @@ export function ScaleJourneyManager({
       if (molecularVisible.current) active.push('molecular');
       if (solarVisible.current) active.push('solar');
       if (galacticVisible.current) active.push('galactic');
+
       const nextValue = active.join(',');
       if (gl.domElement.dataset.activeScenes !== nextValue) {
         gl.domElement.dataset.activeScenes = nextValue;
       }
+      gl.domElement.dataset.treeMorph = galacticNextRef.current.toFixed(2);
+      gl.domElement.dataset.cameraZ = cameraZRef.current.toFixed(1);
     };
 
     if (!enableTransitions) {
-      syncActiveScenes();
+      syncDataset();
       return;
     }
 
@@ -80,10 +83,10 @@ export function ScaleJourneyManager({
     const measure = () => {
       const ids: Record<keyof JourneySections, string> = {
         hero: 'hero',
-        evolution: 'substrate',
-        molecular: 'products',
-        solar: 'vision-arc',
-        galactic: 'belief-section',
+        evolution: 'evolution',
+        molecular: 'phase-2',
+        solar: 'phase-3',
+        galactic: 'phase-4',
         belief: 'belief-section',
       };
       const measured: Partial<JourneySections> = {};
@@ -100,7 +103,7 @@ export function ScaleJourneyManager({
 
     const update = () => {
       if (!sections) {
-        syncActiveScenes();
+        syncDataset();
         return;
       }
       const state = getJourneyState(window.scrollY, window.innerHeight, sections);
@@ -114,7 +117,7 @@ export function ScaleJourneyManager({
       galacticTransRef.current = state.galacticEntry;
       galacticNextRef.current = state.treeMorph;
       cameraZRef.current = state.cameraZ;
-      syncActiveScenes();
+      syncDataset();
     };
 
     measure();
@@ -126,6 +129,7 @@ export function ScaleJourneyManager({
     };
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('lenis-ready', onResize);
     const observer = new ResizeObserver(onResize);
     const content = document.getElementById('main-content');
     if (content) observer.observe(content);
@@ -134,6 +138,7 @@ export function ScaleJourneyManager({
       observer.disconnect();
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('lenis-ready', onResize);
     };
   }, [enableTransitions, gl, qualitySettings]);
 

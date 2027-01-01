@@ -9,7 +9,7 @@ export default function StaticVisualFallback({ reason }: StaticVisualFallbackPro
     <div
       className="static-visual-fallback"
       aria-hidden="true"
-      data-testid={reason === 'ambient-base' ? 'ambient-base-backdrop' : 'static-visual-fallback'}
+      data-testid="static-visual-fallback"
       data-fallback-reason={reason}
     >
       <Image
