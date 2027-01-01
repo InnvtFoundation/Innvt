@@ -31,6 +31,11 @@ try {
   await page.goto(baseURL, { waitUntil: 'networkidle' });
   const canvas = page.locator('canvas');
   await canvas.waitFor({ state: 'visible', timeout: 20_000 });
+  await page.waitForFunction(
+    () => Boolean(document.querySelector('canvas')?.getAttribute('data-quality-tier')),
+    undefined,
+    { timeout: 20_000 },
+  );
 
   const hashes = [];
   for (const stage of stages) {

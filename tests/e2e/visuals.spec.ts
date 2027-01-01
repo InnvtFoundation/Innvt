@@ -71,7 +71,7 @@ test('living Quantum-to-Universe WebGL runs ON BY DEFAULT and paints pixels acro
       '.content-wrapper, .site-header, .site-footer, .cosmic-rail { visibility: hidden !important; }',
   });
 
-  const assertPainted = async (label: string) => {
+  const assertPainted = async (label: string, minLit = 200) => {
     await expect
       .poll(
         async () => {
@@ -85,36 +85,121 @@ test('living Quantum-to-Universe WebGL runs ON BY DEFAULT and paints pixels acro
         },
         { message: `${label} must paint visible WebGL pixels` },
       )
-      .toBeGreaterThan(80);
+      .toBeGreaterThan(minLit);
   };
 
-  await assertPainted('hero-quantum');
+  await assertPainted('hero-quantum', 2000);
+
+  // Prove continuous live animation on #hero WITHOUT scrolling (t=0 vs t=900ms)
+  const frameA = await sharp(await canvas.screenshot()).removeAlpha().raw().toBuffer();
+  await page.waitForTimeout(900);
+  const frameB = await sharp(await canvas.screenshot()).removeAlpha().raw().toBuffer();
+  let movingPixels = 0;
+  for (let i = 0; i < Math.min(frameA.length, frameB.length); i += 3) {
+    const delta =
+      Math.abs(frameA[i] - frameB[i]) +
+      Math.abs(frameA[i + 1] - frameB[i + 1]) +
+      Math.abs(frameA[i + 2] - frameB[i + 2]);
+    if (delta > 12) movingPixels++;
+  }
+  expect(movingPixels).toBeGreaterThan(1000);
 
   await moveTo(page, 'phase-1');
   await expect(canvas).toHaveAttribute('data-active-scenes', /atomic/);
-  await assertPainted('phase-1-atomic');
+  await assertPainted('phase-1-atomic', 200);
 
   await moveTo(page, 'phase-2');
   await expect(canvas).toHaveAttribute('data-active-scenes', /molecular/);
-  await assertPainted('phase-2-molecular');
+  await assertPainted('phase-2-molecular', 200);
 
   await moveTo(page, 'phase-3');
   await expect(canvas).toHaveAttribute('data-active-scenes', /solar/);
-  await assertPainted('phase-3-solar');
+  await assertPainted('phase-3-solar', 200);
 
   await moveTo(page, 'phase-4');
   await expect(canvas).toHaveAttribute('data-active-scenes', /galactic/);
-  await assertPainted('phase-4-galactic');
+  await assertPainted('phase-4-galactic', 200);
 
   await moveTo(page, 'belief-section');
   await expect(canvas).toHaveAttribute('data-active-scenes', /galactic/);
   await expect(canvas).toHaveAttribute('data-tree-morph', '1.00');
-  await assertPainted('belief-desert-tree');
+  await assertPainted('belief-desert-tree', 2000);
 
   await moveTo(page, 'hero');
   await expect(canvas).toHaveAttribute('data-active-scenes', 'quantum');
-  await assertPainted('hero-return');
+  await assertPainted('hero-return', 2000);
 
+  expect(errors).toEqual([]);
+});
+
+test('stale legacy localStorage visual mode does not disable live WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('innvt-visual-mode', 'static');
+  });
+  await page.goto('/');
+  const canvas = page.locator('canvas');
+  await expect(canvas).toHaveAttribute('data-quality-tier', /^[123]$/, { timeout: 20_000 });
+  await expect(canvas).toHaveAttribute('data-active-scenes', 'quantum');
+  await expect(page.getByTestId('static-visual-fallback')).toHaveCount(0);
+});
+
+test('Apple Silicon Tier 3 renders with EffectComposer Bloom and animates cleanly', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    const screenshotReadback =
+      message.type() === 'warning' &&
+      /^\[\.WebGL-0x[\da-f]+\]GL Driver Message \(OpenGL, Performance, GL_CLOSE_PATH_NV, High\): GPU stall due to ReadPixels(?: \(this message will no longer repeat\))?$/.test(
+        message.text(),
+      );
+    if (screenshotReadback) return;
+    if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
+  });
+
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 12 });
+    const origGetParameter = WebGL2RenderingContext.prototype.getParameter;
+    WebGL2RenderingContext.prototype.getParameter = function (pname: number) {
+      if (pname === 0x9246) {
+        return 'ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Max, Unspecified Version)';
+      }
+      if (pname === 0x0d33) {
+        return 16384;
+      }
+      return origGetParameter.call(this, pname);
+    };
+  });
+
+  await page.goto('/');
+  const canvas = page.locator('canvas');
+  await expect(canvas).toHaveAttribute('data-quality-tier', '3', { timeout: 20_000 });
+  await expect(canvas).toHaveAttribute('data-quantum-particles', '45000');
+  await expect(canvas).toHaveAttribute('data-active-scenes', 'quantum');
+  await expect(page.getByTestId('static-visual-fallback')).toHaveCount(0);
+
+  await page.addStyleTag({
+    content:
+      '.content-wrapper, .site-header, .site-footer, .cosmic-rail { visibility: hidden !important; }',
+  });
+
+  const frameA = await sharp(await canvas.screenshot()).removeAlpha().raw().toBuffer();
+  await page.waitForTimeout(900);
+  const frameB = await sharp(await canvas.screenshot()).removeAlpha().raw().toBuffer();
+  let lit = 0;
+  let moving = 0;
+  for (let i = 0; i < Math.min(frameA.length, frameB.length); i += 3) {
+    if (frameA[i] + frameA[i + 1] + frameA[i + 2] > 24) lit++;
+    const delta =
+      Math.abs(frameA[i] - frameB[i]) +
+      Math.abs(frameA[i + 1] - frameB[i + 1]) +
+      Math.abs(frameA[i + 2] - frameB[i + 2]);
+    if (delta > 12) moving++;
+  }
+  expect(lit).toBeGreaterThan(2000);
+  expect(moving).toBeGreaterThan(1000);
   expect(errors).toEqual([]);
 });
 

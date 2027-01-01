@@ -51,7 +51,7 @@ export default function GalacticExpanse({
 
       const armIndex = i % arms;
       const baseAngle = (armIndex / arms) * Math.PI * 2;
-      const spinAngle = r * windFactor / galaxyRadius * Math.PI * 4;
+      const spinAngle = ((r * windFactor) / galaxyRadius) * Math.PI * 4;
 
       const isInterArm = random() < 0.6;
       let scatter: number;
@@ -59,7 +59,7 @@ export default function GalacticExpanse({
         scatter = random() * Math.PI * 2;
       } else {
         const armSpread = 0.4 + 1.0 * (r / galaxyRadius);
-        scatter = (Math.pow(random(), 1.5) * (random() < 0.5 ? 1 : -1)) * armSpread;
+        scatter = Math.pow(random(), 1.5) * (random() < 0.5 ? 1 : -1) * armSpread;
       }
 
       const angle = isInterArm ? scatter : baseAngle + spinAngle + scatter;
@@ -81,17 +81,20 @@ export default function GalacticExpanse({
       } else if (t < 0.6) {
         mixedColor = colorRed.clone().lerp(colorBlue, (t - 0.3) / 0.3);
       } else {
-        mixedColor = colorBlue.clone().lerp(new THREE.Color('#1A2A66'), (t - 0.6) / 0.4);
+        mixedColor = colorBlue.clone().lerp(new THREE.Color('#27408B'), (t - 0.6) / 0.4);
       }
-      const dimFactor = isInterArm ? 0.7 : 1.0;
+      const dimFactor = isInterArm ? 0.78 : 1.0;
       const colorVar = (0.9 + random() * 0.2) * dimFactor;
       col[i * 3] = mixedColor.r * colorVar;
       col[i * 3 + 1] = mixedColor.g * colorVar;
       col[i * 3 + 2] = mixedColor.b * colorVar;
 
-      const baseSize = t < 0.15
-        ? 3.0 + random() * 3.0
-        : (isInterArm ? 0.4 + random() * 1.0 : 0.8 + random() * 2.0);
+      const baseSize =
+        t < 0.15
+          ? 3.0 + random() * 3.0
+          : isInterArm
+            ? 0.55 + random() * 1.1
+            : 0.9 + random() * 2.0;
       siz[i] = baseSize * (1 - t * 0.2);
       rnd[i] = random();
     }
@@ -99,121 +102,139 @@ export default function GalacticExpanse({
     return { pos, col, siz, rnd, count };
   }, [particleCount]);
 
-  // ─── Tree Morph Targets (abstract geometric tree) ─────────────────────────
+  // ─── Luminous Desert Tree Morph Targets (Radiant Emerald + Champagne Gold) ─
   const treeData = useMemo(() => {
     const count = diskData.count;
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const rand = seededRandom(999);
 
-    // Rounded deciduous tree — outline only, drawn from galaxy dots
-    // Canopy: larger ellipsoid dome, particles only on surface shell
-    const canopyCenterY = -4;
-    const canopyRadiusX = 16;   // wider horizontal spread
-    const canopyRadiusY = 13;   // taller
-    const canopyRadiusZ = 14;   // deeper
+    const canopyCenterY = -3.5;
+    const canopyRadiusX = 16.5;
+    const canopyRadiusY = 12.8;
+    const canopyRadiusZ = 14.0;
 
-    // Trunk: tapered outline only (surface of cylinder)
-    const trunkBaseY = -22;
-    const trunkTopY = -12;
-    const trunkBaseWidth = 2.0;
-    const trunkTopWidth = 1.2;
+    const trunkBaseY = -22.5;
+    const trunkTopY = -10.5;
+    const trunkBaseWidth = 2.3;
+    const trunkTopWidth = 1.25;
 
-    // Colors
-    const greens = [
-      new THREE.Color('#1E4D2B'),
-      new THREE.Color('#2D5A27'),
-      new THREE.Color('#3B7A33'),
-      new THREE.Color('#4A9A3F'),
-      new THREE.Color('#367A2E'),
+    const emeraldPalette = [
+      new THREE.Color('#22C55E'),
+      new THREE.Color('#34D399'),
+      new THREE.Color('#4ADE80'),
+      new THREE.Color('#6EE7B7'),
+      new THREE.Color('#10B981'),
     ];
-    const lightGreen = new THREE.Color('#6BBF59');
-    const goldHighlight = new THREE.Color('#C8A84A');
-    const browns = [
-      new THREE.Color('#5C3A1E'),
-      new THREE.Color('#7A4E2A'),
-      new THREE.Color('#6B4423'),
+    const goldCrown = new THREE.Color('#F4E4C1');
+    const goldWarm = new THREE.Color('#E0BE58');
+    const trunkGoldPalette = [
+      new THREE.Color('#D4AF37'),
+      new THREE.Color('#E5C158'),
+      new THREE.Color('#C89B3C'),
     ];
 
-    // Particle allocation — all outline, no fill
-    const canopyShellCount = Math.floor(count * 0.82); // surface shell only
-    const trunkCount = Math.floor(count * 0.18);
+    const canopyCount = Math.floor(count * 0.68);
+    const branchCount = Math.floor(count * 0.14);
+    const trunkCount = Math.floor(count * 0.12);
+    const groundCount = count - canopyCount - branchCount - trunkCount;
 
     let idx = 0;
 
-    // ── Canopy shell particles (on the ellipsoid surface only) ──
-    for (let p = 0; p < canopyShellCount && idx < count; p++) {
+    // 1. Radiant bioluminescent canopy dome with champagne-gold sunlit crown
+    for (let p = 0; p < canopyCount && idx < count; p++) {
       const theta = rand() * Math.PI * 2;
-      const phi = Math.acos(1 - 2 * rand());
-      const yNorm = Math.cos(phi);
+      const phi = Math.acos(1 - rand() * 1.26);
+      const shellR = 0.86 + rand() * 0.18;
+      const x = Math.sin(phi) * Math.cos(theta) * canopyRadiusX * shellR;
+      const y = Math.cos(phi) * canopyRadiusY * shellR + canopyCenterY;
+      const z = Math.sin(phi) * Math.sin(theta) * canopyRadiusZ * shellR;
 
-      // Dome shape — skip bottom portion
-      if (yNorm < -0.25) {
-        const theta2 = rand() * Math.PI * 2;
-        const phi2 = Math.acos(1 - rand() * 1.25);
-        // Thin shell noise — particles sit right on the surface
-        const r = 1.0 + (rand() - 0.5) * 0.06;
-        pos[idx * 3] = Math.sin(phi2) * Math.cos(theta2) * canopyRadiusX * r;
-        pos[idx * 3 + 1] = Math.cos(phi2) * canopyRadiusY * r + canopyCenterY;
-        pos[idx * 3 + 2] = Math.sin(phi2) * Math.sin(theta2) * canopyRadiusZ * r;
-      } else {
-        const r = 1.0 + (rand() - 0.5) * 0.06;
-        pos[idx * 3] = Math.sin(phi) * Math.cos(theta) * canopyRadiusX * r;
-        pos[idx * 3 + 1] = yNorm * canopyRadiusY * r + canopyCenterY;
-        pos[idx * 3 + 2] = Math.sin(phi) * Math.sin(theta) * canopyRadiusZ * r;
-      }
+      pos[idx * 3] = x;
+      pos[idx * 3 + 1] = y;
+      pos[idx * 3 + 2] = z;
 
-      // Color varies by height
-      const heightFrac = (pos[idx * 3 + 1] - (canopyCenterY - canopyRadiusY)) / (canopyRadiusY * 2);
-      const green = greens[Math.floor(rand() * greens.length)];
-      const c = green.clone();
-      if (heightFrac > 0.85) {
-        c.lerp(goldHighlight, rand() * 0.4);
-      } else if (heightFrac > 0.6) {
-        c.lerp(lightGreen, rand() * 0.3);
+      const heightFrac = Math.min(
+        1,
+        Math.max(0, (y - (canopyCenterY - canopyRadiusY * 0.3)) / (canopyRadiusY * 1.35)),
+      );
+      const c = emeraldPalette[Math.floor(rand() * emeraldPalette.length)].clone();
+      if (heightFrac > 0.72) {
+        c.lerp(goldCrown, 0.45 + rand() * 0.45);
+      } else if (heightFrac > 0.42) {
+        c.lerp(goldWarm, rand() * 0.35);
       }
-      const bright = 0.7 + rand() * 0.3;
+      const bright = 0.85 + rand() * 0.35;
       col[idx * 3] = c.r * bright;
       col[idx * 3 + 1] = c.g * bright;
       col[idx * 3 + 2] = c.b * bright;
       idx++;
     }
 
-    // ── Trunk particles (surface of tapered cylinder only) ──
+    // 2. Luminous golden internal branches reaching into the canopy
+    const branches = [
+      { dirX: -1.0, dirZ: 0.25, len: 11.5, lift: 9.2 },
+      { dirX: 1.0, dirZ: -0.2, len: 11.8, lift: 9.0 },
+      { dirX: -0.55, dirZ: -0.75, len: 10.2, lift: 10.8 },
+      { dirX: 0.6, dirZ: 0.7, len: 10.4, lift: 10.6 },
+      { dirX: 0.05, dirZ: 0.05, len: 6.5, lift: 12.0 },
+    ];
+    for (let p = 0; p < branchCount && idx < count; p++) {
+      const b = branches[p % branches.length];
+      const t = rand();
+      const spread = (1 - t) * 0.55 + 0.12;
+      const x = b.dirX * b.len * Math.pow(t, 0.85) + (rand() - 0.5) * spread;
+      const y = trunkTopY - 1.2 + b.lift * t + Math.sin(t * Math.PI) * 1.1;
+      const z = b.dirZ * b.len * Math.pow(t, 0.85) + (rand() - 0.5) * spread;
+
+      pos[idx * 3] = x;
+      pos[idx * 3 + 1] = y;
+      pos[idx * 3 + 2] = z;
+
+      const c = trunkGoldPalette[Math.floor(rand() * trunkGoldPalette.length)]
+        .clone()
+        .lerp(goldCrown, t * 0.65);
+      col[idx * 3] = c.r * 1.15;
+      col[idx * 3 + 1] = c.g * 1.15;
+      col[idx * 3 + 2] = c.b * 1.15;
+      idx++;
+    }
+
+    // 3. Glowing champagne-gold tapered trunk
     for (let p = 0; p < trunkCount && idx < count; p++) {
-      const t = rand(); // 0=base, 1=top
+      const t = rand();
       const y = trunkBaseY + t * (trunkTopY - trunkBaseY);
-      const width = trunkBaseWidth + t * (trunkTopWidth - trunkBaseWidth);
-
-      // Slight organic curve
-      const curveOffset = Math.sin(t * Math.PI) * 0.4;
-
-      // Surface only — particles on the cylinder edge
+      const flare = t < 0.18 ? (0.18 - t) * 7.5 : 0;
+      const width = trunkBaseWidth + flare + t * (trunkTopWidth - trunkBaseWidth);
+      const curveOffset = Math.sin(t * Math.PI) * 0.45;
       const angle = rand() * Math.PI * 2;
-      const r = width * (0.95 + rand() * 0.05);
+      const r = width * (0.82 + rand() * 0.18);
+
       pos[idx * 3] = Math.cos(angle) * r + curveOffset;
       pos[idx * 3 + 1] = y;
       pos[idx * 3 + 2] = Math.sin(angle) * r;
 
-      const brown = browns[Math.floor(rand() * browns.length)];
-      const bright = 0.5 + rand() * 0.4;
-      col[idx * 3] = brown.r * bright;
-      col[idx * 3 + 1] = brown.g * bright;
-      col[idx * 3 + 2] = brown.b * bright;
+      const c = trunkGoldPalette[Math.floor(rand() * trunkGoldPalette.length)].clone();
+      const bright = 0.85 + rand() * 0.35;
+      col[idx * 3] = c.r * bright;
+      col[idx * 3 + 1] = c.g * bright;
+      col[idx * 3 + 2] = c.b * bright;
       idx++;
     }
 
-    // Fill any remaining on canopy shell
-    while (idx < count) {
-      const theta = rand() * Math.PI * 2;
-      const phi = Math.acos(1 - rand() * 1.25);
-      pos[idx * 3] = Math.sin(phi) * Math.cos(theta) * canopyRadiusX;
-      pos[idx * 3 + 1] = Math.cos(phi) * canopyRadiusY + canopyCenterY;
-      pos[idx * 3 + 2] = Math.sin(phi) * Math.sin(theta) * canopyRadiusZ;
-      const green = greens[0];
-      col[idx * 3] = green.r * 0.6;
-      col[idx * 3 + 1] = green.g * 0.6;
-      col[idx * 3 + 2] = green.b * 0.6;
+    // 4. Shimmering golden desert horizon dune beneath the roots
+    for (let p = 0; p < groundCount && idx < count; p++) {
+      const angle = rand() * Math.PI * 2;
+      const radius = 2.0 + Math.pow(rand(), 0.65) * 18.0;
+      pos[idx * 3] = Math.cos(angle) * radius;
+      pos[idx * 3 + 1] = trunkBaseY - 0.3 + Math.sin(radius * 0.35) * 0.45;
+      pos[idx * 3 + 2] = Math.sin(angle) * radius * 0.6;
+
+      const fade = 1.0 - radius / 22.0;
+      const c = goldWarm.clone().lerp(goldCrown, fade * 0.5);
+      col[idx * 3] = c.r * (0.45 + fade * 0.55);
+      col[idx * 3 + 1] = c.g * (0.45 + fade * 0.55);
+      col[idx * 3 + 2] = c.b * (0.45 + fade * 0.55);
       idx++;
     }
 
@@ -266,7 +287,7 @@ export default function GalacticExpanse({
       const r = Math.pow(random(), 0.6) * galaxyRadius * 0.7;
       const armIndex = i % arms;
       const baseAngle = (armIndex / arms) * Math.PI * 2;
-      const spinAngle = r * 1.8 / galaxyRadius * Math.PI * 4;
+      const spinAngle = ((r * 1.8) / galaxyRadius) * Math.PI * 4;
       const offset = 0.3 + random() * 0.2;
       const angle = baseAngle + spinAngle + offset;
 
@@ -308,20 +329,21 @@ export default function GalacticExpanse({
       pos[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
       pos[i * 3 + 2] = radius * Math.cos(phi);
 
-      const colorIndex = random() < 0.6
-        ? Math.floor(random() * 3)
-        : Math.floor(random() * starColors.length);
+      const colorIndex =
+        random() < 0.6
+          ? Math.floor(random() * 3)
+          : Math.floor(random() * starColors.length);
       const c = starColors[colorIndex];
-      const brightness = 0.6 + random() * 0.4;
+      const brightness = 0.65 + random() * 0.35;
       col[i * 3] = c.r * brightness;
       col[i * 3 + 1] = c.g * brightness;
       col[i * 3 + 2] = c.b * brightness;
 
       const roll = random();
-      if (roll < 0.10) {
+      if (roll < 0.1) {
         siz[i] = 1.5 + random() * 2.5;
       } else {
-        siz[i] = 0.4 + random() * 1.0;
+        siz[i] = 0.5 + random() * 1.0;
       }
       rnd[i] = random();
     }
@@ -337,7 +359,6 @@ export default function GalacticExpanse({
 
     const time = state.clock.elapsedTime;
 
-    // Root group position drift (galaxy entry morph)
     const driftPhase = Math.max((tp - 0.5) / 0.5, 0);
     const driftEase = driftPhase * driftPhase * (3 - 2 * driftPhase);
     groupRef.current.position.y = THREE.MathUtils.lerp(8, 22, driftEase);
@@ -345,7 +366,6 @@ export default function GalacticExpanse({
     const morphProgress = tp;
     const ntpEased = ntp * ntp * (3 - 2 * ntp);
 
-    // ── Remove galaxy tilt during tree morph ──
     if (galaxyGroupRef.current) {
       const tiltFade = 1 - ntpEased;
       galaxyGroupRef.current.rotation.x = 0.45 * tiltFade;
@@ -353,7 +373,6 @@ export default function GalacticExpanse({
       galaxyGroupRef.current.rotation.z = 0.1 * tiltFade;
     }
 
-    // Galaxy opacity stays for disk (particles morph), core/dust fade out
     const galaxyOpacity = tp;
 
     if (diskMaterialRef.current) {
@@ -364,31 +383,28 @@ export default function GalacticExpanse({
     }
     if (coreMaterialRef.current) {
       coreMaterialRef.current.uniforms.uTime.value = time;
-      // Core fades out during tree morph
       coreMaterialRef.current.uniforms.uOpacity.value = tp * Math.max(1 - ntp * 2.5, 0);
       coreMaterialRef.current.uniforms.uMorphProgress.value = morphProgress;
       coreMaterialRef.current.uniforms.uCoreBoost.value = 1.0;
     }
     if (dustMaterialRef.current) {
       dustMaterialRef.current.uniforms.uTime.value = time;
-      // Dust fades out during tree morph
       dustMaterialRef.current.uniforms.uOpacity.value = tp * Math.max(1 - ntp * 2.0, 0);
       dustMaterialRef.current.uniforms.uMorphProgress.value = morphProgress;
     }
     if (starsMaterialRef.current) {
       starsMaterialRef.current.uniforms.uTime.value = time;
       const starsOpacity = Math.max((tp - 0.5) / 0.5, 0);
-      // Stars dim slightly but stay visible as backdrop
-      starsMaterialRef.current.uniforms.uOpacity.value = starsOpacity * Math.max(1 - ntp * 0.4, 0.5);
+      starsMaterialRef.current.uniforms.uOpacity.value = starsOpacity * Math.max(1 - ntp * 0.35, 0.55);
     }
   }, -1);
 
-  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio : 2;
+  const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 2;
 
   return (
     <group ref={groupRef}>
       <group ref={galaxyGroupRef} rotation={[0.45, 0.3, 0.1]}>
-        {/* ─── Spiral Disk Stars → Tree Morph ─── */}
+        {/* ─── Spiral Disk Stars → Luminous Desert Tree Morph ─── */}
         <points>
           <bufferGeometry>
             <bufferAttribute attach="attributes-position" args={[diskData.pos, 3]} />
@@ -407,7 +423,7 @@ export default function GalacticExpanse({
             uniforms={{
               uTime: { value: 0 },
               uOpacity: { value: 0 },
-              uSize: { value: 80.0 * dpr },
+              uSize: { value: 84.0 * dpr },
               uMorphProgress: { value: 0 },
               uTreeMorph: { value: 0 },
             }}
@@ -424,10 +440,9 @@ export default function GalacticExpanse({
               varying float vAlpha;
               varying float vTreeBlend;
               void main() {
-                float twinkle = 0.85 + 0.15 * sin(uTime * (1.0 + aRandom * 3.0) + aRandom * 100.0);
+                float twinkle = 0.86 + 0.14 * sin(uTime * (1.2 + aRandom * 3.0) + aRandom * 100.0);
                 vAlpha = twinkle;
 
-                // Galaxy entry morph (quantum → galaxy)
                 float radius = length(position.xz);
                 float maxRadius = 35.0;
                 float normalizedR = clamp(radius / maxRadius, 0.0, 1.0);
@@ -436,7 +451,6 @@ export default function GalacticExpanse({
                 float particleMorph = smoothstep(staggerStart, staggerEnd, uMorphProgress);
                 vec3 morphedPos = position * particleMorph;
 
-                // Galaxy rotation (slows down during tree morph)
                 float rotationFade = 1.0 - uTreeMorph;
                 float morphedRadius = length(morphedPos.xz);
                 float angularSpeed = 0.4 / (morphedRadius + 0.5) * rotationFade;
@@ -449,19 +463,21 @@ export default function GalacticExpanse({
                   morphedPos.x * sinA + morphedPos.z * cosA
                 );
 
-                // Tree morph (galaxy → tree, staggered per particle)
+                // Gentle living breeze sway once morphed into the Desert Tree
+                vec3 livingTreePos = aTreePos;
+                float canopyWeight = smoothstep(-12.0, 4.0, aTreePos.y);
+                livingTreePos.x += sin(uTime * 1.1 + aTreePos.y * 0.25 + aRandom * 6.0) * 0.26 * canopyWeight;
+
                 float treeStagger = smoothstep(aRandom * 0.3, aRandom * 0.3 + 0.5, uTreeMorph);
-                vec3 finalPos = mix(rotatedPos, aTreePos, treeStagger);
+                vec3 finalPos = mix(rotatedPos, livingTreePos, treeStagger);
                 vTreeBlend = treeStagger;
 
-                // Blend colors: galaxy → tree
                 vColor = mix(color, aTreeCol, treeStagger);
 
                 vec4 mvPosition = modelViewMatrix * vec4(finalPos, 1.0);
                 float sizeMorph = mix(0.3, 1.0, particleMorph);
-                // Particles get slightly smaller in tree form for sharper edges
-                float treeSizeFactor = mix(1.0, 0.6, treeStagger);
-                gl_PointSize = max(aSize * uSize * sizeMorph * treeSizeFactor * (1.0 / -mvPosition.z), 0.5);
+                float treeSizeFactor = mix(1.0, 1.18, treeStagger);
+                gl_PointSize = max(aSize * uSize * sizeMorph * treeSizeFactor * (1.0 / max(-mvPosition.z, 1.0)), 1.2);
                 gl_Position = projectionMatrix * mvPosition;
               }
             `}
@@ -474,10 +490,9 @@ export default function GalacticExpanse({
                 float dist = length(gl_PointCoord - vec2(0.5));
                 if (dist > 0.5) discard;
                 float strength = 1.0 - dist * 2.0;
-                strength = pow(strength, 1.5);
-                // Galaxy: brighter emission. Tree: more natural
-                float emission = mix(1.8, 1.2, vTreeBlend);
-                vec3 finalColor = min(vColor * emission, vec3(2.2));
+                strength = pow(strength, mix(1.5, 1.35, vTreeBlend));
+                float emission = mix(1.85, 2.05, vTreeBlend);
+                vec3 finalColor = min(vColor * emission, vec3(2.4));
                 float alpha = strength * vAlpha * uOpacity;
                 gl_FragColor = vec4(finalColor, alpha);
               }
@@ -535,7 +550,7 @@ export default function GalacticExpanse({
                 vec4 mvPosition = modelViewMatrix * vec4(rotatedPos, 1.0);
                 float pulse = 1.0 + 0.05 * sin(uTime * 0.5);
                 float sizeMorph = mix(0.5, 1.0, particleMorph);
-                gl_PointSize = max(aSize * uSize * pulse * sizeMorph * (1.0 / -mvPosition.z), 0.5);
+                gl_PointSize = max(aSize * uSize * pulse * sizeMorph * (1.0 / max(-mvPosition.z, 1.0)), 0.5);
                 gl_Position = projectionMatrix * mvPosition;
               }
             `}
@@ -548,7 +563,7 @@ export default function GalacticExpanse({
                 if (dist > 0.5) discard;
                 float strength = 1.0 - dist * 2.0;
                 strength = pow(strength, 1.4);
-                vec3 finalColor = min(vColor * 0.125 * uCoreBoost, vec3(0.6));
+                vec3 finalColor = min(vColor * 0.14 * uCoreBoost, vec3(0.65));
                 float alpha = strength * uOpacity;
                 gl_FragColor = vec4(finalColor, alpha);
               }
@@ -599,7 +614,7 @@ export default function GalacticExpanse({
                 );
 
                 vec4 mvPosition = modelViewMatrix * vec4(rotatedPos, 1.0);
-                gl_PointSize = max(aSize * uSize * particleMorph * (1.0 / -mvPosition.z), 0.5);
+                gl_PointSize = max(aSize * uSize * particleMorph * (1.0 / max(-mvPosition.z, 1.0)), 0.5);
                 gl_Position = projectionMatrix * mvPosition;
               }
             `}
@@ -648,7 +663,7 @@ export default function GalacticExpanse({
                 float twinkle = 0.8 + 0.2 * sin(uTime * (0.3 + aRandom * 0.7) + aRandom * 200.0);
                 vAlpha = twinkle;
                 vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-                gl_PointSize = max(aSize * uSize * (1.0 / -mvPosition.z), 0.5);
+                gl_PointSize = max(aSize * uSize * (1.0 / max(-mvPosition.z, 1.0)), 0.5);
                 gl_Position = projectionMatrix * mvPosition;
               }
             `}

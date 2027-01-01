@@ -32,9 +32,9 @@ RootLayout (Pure #000000 Deep Space + Schema.org JSON-LD)
       .noise-overlay (subtle film-grain texture)
 ```
 
-- **WebGL ON by Default:** Launches automatically on Tiers 1–3 whenever WebGL2 exists. Falls back to `StaticVisualFallback` ONLY when WebGL2 is absent, `prefers-reduced-motion: reduce` is enabled, WebGL context is lost, or the visitor explicitly switches to `Still visual`.
+- **WebGL ON by Default & Instant Frame-1 Mount:** Launches automatically on Tiers 1–3 whenever WebGL2 exists, using the versioned preference key `innvt-cosmic-visual-v2` (ignoring legacy `'innvt-visual-mode'` values). `ScaleJourneyManager` mounts `QuantumField` immediately on Frame 1 before hydrating the 4 deeper scenes on the next idle tick or scroll, samples `window.scrollY` inside `useFrame`, and isolates `<EffectComposer><Bloom>` inside its own nested error boundary. Adaptive performance monitoring floors auto-downgrades at Tier `1` (never auto-killing live WebGL). Falls back to `StaticVisualFallback` ONLY when WebGL2 is absent, `prefers-reduced-motion: reduce` is enabled, WebGL context is lost, or the visitor explicitly switches to `Still visual`.
 - **Zero Third-Party CDN Dependencies:** `lib/gpu-detection.ts` probes WebGL2 locally without external benchmark JSON requests (`https://unpkg.com` permanently eliminated from code, Next.js headers, and Nginx CSP).
-- **Hardened Security Headers:** `next.config.ts` emits HSTS (`max-age=63072000; includeSubDomains`), COOP, CORP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, and strict zero-`unpkg.com` CSP.
+- **Hardened Security Headers:** `next.config.ts` and `deploy/nginx/security-headers.conf` emit HSTS (`max-age=63072000; includeSubDomains`), COOP, CORP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and strict zero-`unpkg.com` CSP with `frame-ancestors 'none'`.
 
 ## Assets, Discovery & Deployment
 

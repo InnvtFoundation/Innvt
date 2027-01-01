@@ -1,11 +1,12 @@
 /**
- * Performance Monitoring System
- * 
- * Tracks FPS, memory usage, and automatically adjusts quality
- * if performance drops below target thresholds.
+ * Adaptive Performance Monitoring System
+ *
+ * Tracks sustained FPS and steps down WebGL complexity cleanly (Tier 3 -> 2 -> 1)
+ * while NEVER auto-killing live WebGL down to Tier 0 static fallback on transient
+ * shader-compile stalls, Low Power Mode, or tab throttling.
  */
 
-import { getQualitySettings, setQualityTier, QualityTier } from './gpu-detection';
+import { getQualitySettings, setQualityTier, type QualityTier } from './gpu-detection';
 
 interface PerformanceMetrics {
   fps: number;
@@ -19,105 +20,82 @@ interface PerformanceMetrics {
 
 class PerformanceMonitor {
   private fpsHistory: number[] = [];
-  private readonly historySize = 60; // Track last 60 frames (1 second at 60fps)
+  private readonly historySize = 90;
   private lastFrameTime = performance.now();
+  private startedAt = 0;
   private frameCount = 0;
   private currentFPS = 60;
   private isMonitoring = false;
   private autoAdjust = true;
   private qualityAdjustmentCooldown = 0;
-  private readonly cooldownDuration = 5000; // 5 seconds between adjustments
+  private readonly cooldownDuration = 6000;
+  private readonly warmupDuration = 4000;
 
-  // Performance thresholds
-  private readonly targetFPS = 30; // Minimum acceptable FPS
-  private readonly criticalFPS = 15; // Critical threshold
-  private readonly checkInterval = 60; // Check every 60 frames
+  // Thresholds for stepping down high tiers (3 -> 2 -> 1); floor stays at Tier 1.
+  private readonly targetFPS = 24;
+  private readonly criticalFPS = 12;
+  private readonly checkInterval = 90;
 
-  /**
-   * Start monitoring performance
-   */
   start(autoAdjust = true): void {
     if (this.isMonitoring) return;
-    
+
+    const now = performance.now();
     this.isMonitoring = true;
     this.autoAdjust = autoAdjust;
-    this.lastFrameTime = performance.now();
+    this.lastFrameTime = now;
+    this.startedAt = now;
     this.fpsHistory = [];
     this.frameCount = 0;
-    if (this.qualityAdjustmentCooldown === 0) this.qualityAdjustmentCooldown = performance.now();
-    
-    if (process.env.NODE_ENV === 'development') {
-      console.log('📊 Performance monitoring started');
-    }
+    this.qualityAdjustmentCooldown = now;
   }
 
-  /**
-   * Stop monitoring performance
-   */
   stop(): void {
     this.isMonitoring = false;
-    
-    if (process.env.NODE_ENV === 'development') {
-      console.log('📊 Performance monitoring stopped');
-    }
   }
 
-  /**
-   * Update performance metrics (call this in render loop)
-   */
   update(_deltaTime: number): PerformanceMetrics {
     if (!this.isMonitoring) {
       return this.getMetrics();
     }
 
-    // Calculate FPS
     const currentTime = performance.now();
     const frameTime = currentTime - this.lastFrameTime;
     this.lastFrameTime = currentTime;
-    
-    const fps = frameTime > 0 ? 1000 / frameTime : 60;
-    this.currentFPS = fps;
 
-    // Add to history
-    this.fpsHistory.push(fps);
-    if (this.fpsHistory.length > this.historySize) {
-      this.fpsHistory.shift();
-    }
+    // Ignore tab-switch pauses (> 500ms single delta) so backgrounding never biases FPS.
+    if (frameTime > 0 && frameTime < 500) {
+      const fps = 1000 / frameTime;
+      this.currentFPS = fps;
+      this.fpsHistory.push(fps);
+      if (this.fpsHistory.length > this.historySize) {
+        this.fpsHistory.shift();
+      }
+      this.frameCount++;
 
-    this.frameCount++;
-
-    // Check if we need to adjust quality
-    if (this.autoAdjust && this.frameCount % this.checkInterval === 0) {
-      this.checkPerformance();
+      if (this.autoAdjust && this.frameCount % this.checkInterval === 0) {
+        this.checkPerformance();
+      }
     }
 
     return this.getMetrics();
   }
 
-  /**
-   * Get current performance metrics
-   */
   getMetrics(): PerformanceMetrics {
-    // Total frames / elapsed time avoids bias from occasional very fast frames.
-    const avgFPS = this.fpsHistory.length > 0
-      ? this.fpsHistory.length / this.fpsHistory.reduce((sum, fps) => sum + 1 / fps, 0)
-      : 60;
-
-    const minFPS = this.fpsHistory.length > 0
-      ? Math.min(...this.fpsHistory)
-      : 60;
-
-    const maxFPS = this.fpsHistory.length > 0
-      ? Math.max(...this.fpsHistory)
-      : 60;
-
+    const avgFPS =
+      this.fpsHistory.length > 0
+        ? this.fpsHistory.length / this.fpsHistory.reduce((sum, fps) => sum + 1 / fps, 0)
+        : 60;
+    const minFPS = this.fpsHistory.length > 0 ? Math.min(...this.fpsHistory) : 60;
+    const maxFPS = this.fpsHistory.length > 0 ? Math.max(...this.fpsHistory) : 60;
     const frameTime = this.currentFPS > 0 ? 1000 / this.currentFPS : 16.67;
 
-    // Get memory usage if available
     let memoryUsage: number | undefined;
-    if ('memory' in performance && (performance as { memory?: { usedJSHeapSize: number } }).memory) {
+    if (
+      'memory' in performance &&
+      (performance as { memory?: { usedJSHeapSize: number } }).memory
+    ) {
       const memory = (performance as { memory: { usedJSHeapSize: number } }).memory;
-      memoryUsage = memory.usedJSHeapSize / 1048576; // Convert to MB
+      memoryUsage = memory.usedJSHeapSize / 1048576;
     }
 
     return {
@@ -130,59 +108,31 @@ class PerformanceMonitor {
     };
   }
 
-  /**
-   * Check performance and adjust quality if needed
-   */
   private checkPerformance(): void {
-    // Don't adjust if we're in cooldown
     const now = performance.now();
-    if (this.qualityAdjustmentCooldown > 0 && now - this.qualityAdjustmentCooldown < this.cooldownDuration) {
-      return;
-    }
+    if (now - this.startedAt < this.warmupDuration) return;
+    if (now - this.qualityAdjustmentCooldown < this.cooldownDuration) return;
 
     const metrics = this.getMetrics();
     const currentSettings = getQualitySettings();
 
-    // Critical performance issue - drop to lower tier
-    if (metrics.avgFPS < this.criticalFPS && currentSettings.tier > 0) {
-      const newTier = Math.max(0, currentSettings.tier - 1) as QualityTier;
-      this.adjustQuality(newTier, 'critical');
-      return;
-    }
+    // Never auto-drop below Tier 1 (live WebGL floor); Tier 0 is reserved for
+    // explicit user Still visual, reduced motion, missing WebGL2, or lost context.
+    if (currentSettings.tier <= 1) return;
 
-    // Below target FPS - consider reducing quality
-    if (metrics.avgFPS < this.targetFPS && currentSettings.tier > 0) {
-      const newTier = Math.max(0, currentSettings.tier - 1) as QualityTier;
-      this.adjustQuality(newTier, 'low');
-      return;
+    if (metrics.avgFPS < this.criticalFPS || metrics.avgFPS < this.targetFPS) {
+      const newTier = Math.max(1, currentSettings.tier - 1) as QualityTier;
+      this.adjustQuality(newTier, metrics.avgFPS < this.criticalFPS ? 'critical' : 'low');
     }
-
-    // Performance is good - could potentially increase quality
-    // (but we'll be conservative and not auto-increase)
   }
 
-  /**
-   * Adjust quality tier
-   */
   private adjustQuality(newTier: QualityTier, reason: 'critical' | 'low'): void {
     const currentSettings = getQualitySettings();
-    
     if (newTier === currentSettings.tier) return;
 
     setQualityTier(newTier);
     this.qualityAdjustmentCooldown = performance.now();
 
-    const reasonText = reason === 'critical' 
-      ? 'Critical performance issue detected'
-      : 'Performance below target';
-
-    if (process.env.NODE_ENV === 'development') {
-      console.warn(
-        `⚠️ ${reasonText}. Reducing quality from Tier ${currentSettings.tier} to Tier ${newTier}`
-      );
-    }
-
-    // Dispatch custom event for UI notification
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent('quality-adjusted', {
@@ -192,38 +142,17 @@ class PerformanceMonitor {
             reason,
             metrics: this.getMetrics(),
           },
-        })
+        }),
       );
     }
   }
 
-  /**
-   * Log performance summary
-   */
-  logSummary(): void {
-    const metrics = this.getMetrics();
-    const settings = getQualitySettings();
-
-    console.log('📊 Performance Summary:', {
-      currentFPS: metrics.fps.toFixed(1),
-      avgFPS: metrics.avgFPS.toFixed(1),
-      minFPS: metrics.minFPS.toFixed(1),
-      maxFPS: metrics.maxFPS.toFixed(1),
-      frameTime: metrics.frameTime.toFixed(2) + 'ms',
-      memoryUsage: metrics.memoryUsage ? metrics.memoryUsage.toFixed(2) + 'MB' : 'N/A',
-      qualityTier: settings.tier,
-    });
-  }
-
-  /**
-   * Reset monitoring data
-   */
   reset(): void {
     this.fpsHistory = [];
     this.frameCount = 0;
     this.lastFrameTime = performance.now();
+    this.startedAt = performance.now();
   }
 }
 
-// Singleton instance
 export const performanceMonitor = new PerformanceMonitor();

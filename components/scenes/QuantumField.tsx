@@ -1,16 +1,12 @@
 'use client';
 
 /**
- * Quantum Field - Scale 1
- * 
- * High-performance particle system representing the quantum realm.
- * Uses GPU-based curl noise for organic, swirling particle motion.
- * 
- * SIMPLIFIED APPROACH (No FBO):
- * - Direct BufferGeometry with 3D position attributes
- * - Curl noise calculated in vertex shader on GPU
- * - Much better performance than FBO approach
- * - Achieves 60 FPS with 50,000 particles on M1 Max
+ * Quantum Field — Scale 1 (Opening Quantum Realm)
+ *
+ * High-luminance GPU curl-noise volumetric quantum particle field.
+ * Tuned for unmistakable first-frame radiance and smooth continuous motion on
+ * both standard and Retina (DPR=2) displays before the user even scrolls:
+ * champagne-gold (#D4AF37 / #F4E4C1) braided with quantum violet-blue currents.
  */
 
 import { useRef, useMemo, useEffect, type MutableRefObject } from 'react';
@@ -20,22 +16,20 @@ import { SceneProps } from './types';
 import { curlNoise } from '@/lib/shaders/noise.glsl';
 import { seededRandom } from '@/lib/seeded-random';
 
-/**
- * Particle Material with GPU-based Curl Noise
- * All animation happens in the vertex shader for maximum performance
- */
 class QuantumParticleMaterial extends THREE.ShaderMaterial {
   constructor() {
     super({
       uniforms: {
         uTime: { value: 0 },
-        uSize: { value: 1.3923 },        // Increased by 20%: 1.16025 * 1.2 = 1.3923
-        uViewportWidth: { value: typeof window !== 'undefined' ? window.innerWidth : 1920 }, // Viewport width for responsive scaling
-        uPixelRatio: { value: 1.0 },     // Always 1.0 - ignore device pixel ratio, use CSS pixels only
-        uNoiseScale: { value: 0.15 },    // Smooth motion
-        uNoiseSpeed: { value: 0.05 },    // Slow, calmer motion
-        uNoiseStrength: { value: 0.7 },  // Gentle displacement
-        uTransitionProgress: { value: 0 }, // 0 = fully visible, 1 = transitioned away
+        uSize: { value: 2.15 },
+        uViewportWidth: { value: typeof window !== 'undefined' ? window.innerWidth : 1440 },
+        uPixelRatio: {
+          value: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1,
+        },
+        uNoiseScale: { value: 0.17 },
+        uNoiseSpeed: { value: 0.24 },
+        uNoiseStrength: { value: 1.45 },
+        uTransitionProgress: { value: 0 },
       },
       vertexShader: `
         uniform float uTime;
@@ -49,6 +43,7 @@ class QuantumParticleMaterial extends THREE.ShaderMaterial {
 
         attribute vec3 aInitialPosition;
         attribute float aRandomOffset;
+        attribute float aScale;
 
         varying vec3 vPosition;
         varying float vDistance;
@@ -58,87 +53,83 @@ class QuantumParticleMaterial extends THREE.ShaderMaterial {
         ${curlNoise}
 
         void main() {
-          // Start from initial position
           vec3 pos = aInitialPosition;
 
-          // Add curl noise displacement over time
-          vec3 noiseInput = pos * uNoiseScale + uTime * uNoiseSpeed + aRandomOffset;
+          // Gentle continuous 3D quantum field rotation so the opening scene visibly breathes on load
+          float driftAngle = uTime * 0.09 + aRandomOffset * 0.02;
+          float c = cos(driftAngle);
+          float s = sin(driftAngle);
+          pos.xz = mat2(c, -s, s, c) * pos.xz;
+
+          // Harmonic quantum wave breathing
+          float radial = length(pos.xy);
+          pos.z += sin(radial * 0.42 - uTime * 1.15 + aRandomOffset) * 0.38;
+
+          // GPU curl-noise organic swirling currents
+          vec3 noiseInput = pos * uNoiseScale + uTime * uNoiseSpeed + aRandomOffset * 0.35;
           vec3 displacement = curlNoise(noiseInput) * uNoiseStrength;
-
           pos += displacement;
-
-          // No position morph — particles stay in place and fade out
 
           vPosition = pos;
           vRandomOffset = aRandomOffset;
           vTransitionProgress = uTransitionProgress;
 
-          // Transform to view space
           vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
           vDistance = length(mvPosition.xyz);
 
-          // Responsive particle size - scales with viewport width
-          // Reference: 1920px viewport = 1.0x scale
-          // Smaller screens get proportionally smaller particles
-          // Larger screens get proportionally larger particles
-          float viewportScale = uViewportWidth / 1920.0;
-          float responsiveSize = uSize * viewportScale;
-
-          gl_PointSize = responsiveSize * (50.0 / -mvPosition.z);
+          float viewportScale = clamp(uViewportWidth / 1440.0, 0.72, 1.35);
+          float rawPointSize = uSize * aScale * viewportScale * uPixelRatio * (38.0 / max(-mvPosition.z, 3.0));
+          gl_PointSize = clamp(rawPointSize, 1.35 * uPixelRatio, 8.2 * uPixelRatio);
 
           gl_Position = projectionMatrix * mvPosition;
         }
       `,
       fragmentShader: `
-            uniform float uTime;
-            uniform float uPixelRatio;
+        uniform float uTime;
 
-            varying vec3 vPosition;
-            varying float vDistance;
-            varying float vRandomOffset;
-            varying float vTransitionProgress;
+        varying vec3 vPosition;
+        varying float vDistance;
+        varying float vRandomOffset;
+        varying float vTransitionProgress;
 
-            void main() {
-              // Create circular particle shape
-              vec2 center = gl_PointCoord - 0.5;
-              float dist = length(center);
+        void main() {
+          vec2 center = gl_PointCoord - 0.5;
+          float dist = length(center);
+          if (dist > 0.5) discard;
 
-              // Discard pixels outside circle
-              if (dist > 0.5) discard;
+          // Crisp starlight core + silky Gaussian aura (never chunky bokeh blobs)
+          float halo = 1.0 - smoothstep(0.0, 0.5, dist);
+          float softHalo = pow(halo, 3.4);
+          float hotCore = pow(1.0 - smoothstep(0.0, 0.22, dist), 2.1);
 
-              // --- QUANTUM MODE (Blue/Purple) ---
-              // MAXIMUM SHARPNESS - 30% sharper edges
-              float alphaQuantum = 1.0 - smoothstep(0.0, 0.35, dist);
-              alphaQuantum = pow(alphaQuantum, 9.1);
+          // Champagne-gold primary filaments braided with quantum violet & sapphire-cyan currents
+          float wave = clamp(sin(vPosition.x * 0.24 + vPosition.y * 0.20 + uTime * 0.48 + vRandomOffset) * 0.5 + 0.5, 0.0, 1.0);
+          vec3 goldDeep = vec3(0.831, 0.686, 0.216);
+          vec3 goldChampagne = vec3(0.957, 0.894, 0.757);
+          vec3 quantumViolet = vec3(0.545, 0.435, 0.985);
+          vec3 quantumCyan = vec3(0.32, 0.72, 1.0);
 
-              // Quantum-inspired color gradient (blue to purple)
-              float colorMix = (vPosition.z * 0.05 + 0.5 + vRandomOffset * 0.2);
-              colorMix = clamp(colorMix, 0.0, 1.0);
+          vec3 warmTone = mix(goldDeep, goldChampagne, wave);
+          vec3 coolTone = mix(quantumViolet, quantumCyan, wave);
+          float coolBlend = smoothstep(0.58, 0.92, fract(vRandomOffset * 1.37));
+          vec3 baseColor = mix(warmTone, coolTone, coolBlend * 0.68);
 
-              vec3 colorQuantum = mix(vec3(0.4, 0.7, 1.0), vec3(0.7, 0.4, 1.0), colorMix);
-              colorQuantum *= 2.145; // Boost brightness
+          vec3 finalColor = mix(baseColor * 1.25, vec3(1.0, 0.97, 0.90) * 1.45, hotCore * 0.55);
 
-              // Add strong white core
-              float coreWhite = 1.0 - smoothstep(0.0, 0.25, dist);
-              coreWhite = pow(coreWhite, 2.0);
-              colorQuantum = mix(colorQuantum, vec3(1.0), coreWhite * 0.85);
+          float pulse = 0.80 + 0.20 * sin(uTime * 2.1 + vRandomOffset * 9.0);
+          finalColor *= pulse;
 
-              // Add subtle pulsing
-              float pulse = sin(uTime * 2.0 + vRandomOffset * 10.0) * 0.1 + 0.9;
-              colorQuantum *= pulse;
+          // Keep a calm, legible sanctuary behind the center Hero typography while letting
+          // luminous orbital filaments frame and sweep around the entire viewport
+          float centerClarity = mix(0.32, 1.0, smoothstep(1.3, 4.6, length(vPosition.xy)));
 
-              // Distance-based opacity
-              float distanceFade = 1.0 - smoothstep(10.0, 50.0, vDistance);
-              alphaQuantum *= distanceFade;
+          float distanceFade = 1.0 - smoothstep(14.0, 42.0, vDistance);
+          float fadeOut = 1.0 - smoothstep(0.0, 0.82, vTransitionProgress);
+          float finalAlpha = (softHalo * 0.56 + hotCore * 0.36) * distanceFade * centerClarity * 0.78 * fadeOut;
 
-
-              // --- FADE OUT during transition (no morph to atomic) ---
-              float fadeOut = 1.0 - smoothstep(0.0, 0.8, vTransitionProgress);
-              float finalAlpha = alphaQuantum * 0.468 * fadeOut;
-
-              gl_FragColor = vec4(colorQuantum, finalAlpha);
-            }
-          `,
+          gl_FragColor = vec4(finalColor, finalAlpha);
+        }
+      `,
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
@@ -148,14 +139,17 @@ class QuantumParticleMaterial extends THREE.ShaderMaterial {
 }
 
 interface QuantumFieldProps extends SceneProps {
-  transitionProgress?: number;  // 0 = fully visible, 1 = transitioned to next scale
+  transitionProgress?: number;
   transitionProgressRef?: MutableRefObject<number>;
 }
 
-export function QuantumField({ particleCount, transitionProgress = 0, transitionProgressRef }: QuantumFieldProps) {
+export function QuantumField({
+  particleCount,
+  transitionProgress = 0,
+  transitionProgressRef,
+}: QuantumFieldProps) {
   const pointsRef = useRef<THREE.Points>(null);
 
-  // Create geometry with initial positions and random offsets
   const geometry = useMemo(() => {
     const random = seededRandom(101);
     const geo = new THREE.BufferGeometry();
@@ -163,21 +157,36 @@ export function QuantumField({ particleCount, transitionProgress = 0, transition
     const positions = new Float32Array(particleCount * 3);
     const initialPositions = new Float32Array(particleCount * 3);
     const randomOffsets = new Float32Array(particleCount);
+    const scales = new Float32Array(particleCount);
 
     for (let i = 0; i < particleCount; i++) {
       const i3 = i * 3;
+      const bandRoll = random();
 
-      // Random positions in a MUCH LARGER sphere (20 instead of 8)
-      // This spreads particles out to reduce density
-      const radius = random() * 20;
-      const theta = random() * Math.PI * 2;
-      const phi = Math.acos(2 * random() - 1);
+      let x: number;
+      let y: number;
+      let z: number;
 
-      const x = radius * Math.sin(phi) * Math.cos(theta);
-      const y = radius * Math.sin(phi) * Math.sin(theta);
-      const z = radius * Math.cos(phi);
+      if (bandRoll < 0.36) {
+        // Luminous elliptical quantum probability ring framing the Hero typography
+        const angle = random() * Math.PI * 2;
+        const ringR = 5.6 + (random() - 0.5) * 3.0;
+        const tilt = Math.sin(angle * 2.0) * 1.25;
+        x = Math.cos(angle) * ringR * 1.15;
+        y = Math.sin(angle) * ringR * 0.62 + tilt * 0.4 + (random() - 0.5) * 1.0;
+        z = (random() - 0.5) * 4.4 - 4.8;
+        scales[i] = 0.85 + random() * 0.75;
+      } else {
+        // Deep volumetric quantum nebula positioned cleanly in front of camera z=5
+        const radius = 3.2 + Math.pow(random(), 0.78) * 15.0;
+        const theta = random() * Math.PI * 2;
+        const phi = Math.acos(2 * random() - 1);
+        x = radius * Math.sin(phi) * Math.cos(theta);
+        y = radius * Math.sin(phi) * Math.sin(theta) * 0.78;
+        z = Math.min(1.0, radius * Math.cos(phi) - 6.2);
+        scales[i] = 0.55 + random() * 0.75;
+      }
 
-      // Set both position and initial position
       positions[i3 + 0] = x;
       positions[i3 + 1] = y;
       positions[i3 + 2] = z;
@@ -186,65 +195,39 @@ export function QuantumField({ particleCount, transitionProgress = 0, transition
       initialPositions[i3 + 1] = y;
       initialPositions[i3 + 2] = z;
 
-      // Random offset for variation
       randomOffsets[i] = random() * 10.0;
     }
 
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('aInitialPosition', new THREE.BufferAttribute(initialPositions, 3));
     geo.setAttribute('aRandomOffset', new THREE.BufferAttribute(randomOffsets, 1));
+    geo.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
 
     return geo;
   }, [particleCount]);
 
-  // Create material
   const material = useMemo(() => new QuantumParticleMaterial(), []);
 
-  // Keep uPixelRatio at 1.0 - we ignore device pixel ratio and use CSS pixels only
-  // This ensures consistent rendering based on window size, not display type
-  useEffect(() => {
-    if (!material) return;
-
-    // Always set to 1.0 to ignore DPR
-    if (material.uniforms.uPixelRatio) {
-      material.uniforms.uPixelRatio.value = 1.0;
-    }
-  }, [material]);
-
-  // Update viewport width on resize for responsive particle sizing
   useEffect(() => {
     if (typeof window === 'undefined' || !material) return;
 
-    const updateViewportWidth = () => {
-      if (material.uniforms.uViewportWidth) {
-        material.uniforms.uViewportWidth.value = window.innerWidth;
-      }
+    const updateViewport = () => {
+      material.uniforms.uViewportWidth.value = window.innerWidth;
+      material.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
     };
 
-    // Initial update
-    updateViewportWidth();
-
-    // Listen for window resize
-    window.addEventListener('resize', updateViewportWidth);
-
-    return () => {
-      window.removeEventListener('resize', updateViewportWidth);
-    };
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+    return () => window.removeEventListener('resize', updateViewport);
   }, [material]);
 
-  // Shader time advances only while this scene is visible.
   useSceneFrame((state) => {
     if (!material) return;
-
-    const time = state.clock.elapsedTime;
-    material.uniforms.uTime.value = time;
-
-    // Read live transition progress from ref (avoids stale closure from missing re-renders)
+    material.uniforms.uTime.value = state.clock.elapsedTime;
     const tp = transitionProgressRef ? transitionProgressRef.current : transitionProgress;
     material.uniforms.uTransitionProgress.value = tp;
   });
 
-  // Dispose each owned resource independently when a quality rebuild replaces it.
   useEffect(() => {
     return () => geometry.dispose();
   }, [geometry]);
@@ -252,7 +235,5 @@ export function QuantumField({ particleCount, transitionProgress = 0, transition
     return () => material.dispose();
   }, [material]);
 
-  return (
-    <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />
-  );
+  return <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />;
 }

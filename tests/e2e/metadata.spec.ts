@@ -100,12 +100,13 @@ test('health returns ok and direct responses enforce HSTS + hardened CSP without
   expect(await response.json()).toMatchObject({ ok: true, service: 'innvt-website' });
   expect(response.headers()['strict-transport-security']).toContain('max-age=');
   expect(response.headers()['x-content-type-options']).toBe('nosniff');
-  expect(response.headers()['x-frame-options']).toBe('SAMEORIGIN');
+  expect(response.headers()['x-frame-options']).toBe('DENY');
   expect(response.headers()['cross-origin-opener-policy']).toBe('same-origin');
   expect(response.headers()['cross-origin-resource-policy']).toBe('same-origin');
   expect(response.headers()['x-powered-by']).toBeUndefined();
   const csp = response.headers()['content-security-policy'] || '';
   expect(csp).toContain("default-src 'self'");
+  expect(csp).toContain("frame-ancestors 'none'");
   expect(csp).not.toContain('unpkg.com');
 });
 

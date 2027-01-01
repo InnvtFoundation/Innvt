@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import StaticVisualFallback from '@/components/dom/StaticVisualFallback';
 import { useGPUDetection } from '@/components/shared/GPUDetectionProvider';
@@ -10,7 +11,7 @@ const LazyWebGLScene = dynamic(() => import('./Scene'), {
   ssr: false,
   loading: () => (
     <div
-      className="canvas-container bg-black"
+      className="canvas-container cosmic-preload-aura"
       aria-hidden="true"
       data-testid="cosmic-canvas-loading"
     />
@@ -29,6 +30,12 @@ export default function AmbientBackdrop() {
   const { effectiveStatic } = useVisualMode();
   const { use2DFallback, isLoading, qualitySettings } = useGPUDetection();
 
+  useEffect(() => {
+    if (!reducedMotion && !effectiveStatic) {
+      void import('./Scene');
+    }
+  }, [reducedMotion, effectiveStatic]);
+
   if (reducedMotion) {
     return <StaticVisualFallback reason="reduced-motion" />;
   }
@@ -40,7 +47,7 @@ export default function AmbientBackdrop() {
   if (isLoading) {
     return (
       <div
-        className="canvas-container bg-black"
+        className="canvas-container cosmic-preload-aura"
         aria-hidden="true"
         data-testid="cosmic-canvas-loading"
       />

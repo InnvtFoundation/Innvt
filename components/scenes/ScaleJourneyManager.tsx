@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { useThree, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { QualitySettings } from '@/lib/gpu-detection';
@@ -18,14 +18,22 @@ interface ScaleJourneyManagerProps {
 }
 
 /**
- * Restored 1:1 Quantum -> Atomic -> Molecular -> Solar -> Galactic -> Desert-Tree
- * scale journey manager derived directly from measured 7-chapter DOM positions.
+ * 1:1 Quantum -> Atomic -> Molecular -> Solar -> Galactic -> Desert-Tree
+ * scale journey manager.
+ *
+ * - Mounts QuantumField immediately on Frame 1 for instant first-paint animation,
+ *   then hydrates the 4 deeper scenes right after first paint (or on first scroll).
+ * - Samples window.scrollY directly inside useFrame (in addition to scroll/resize
+ *   listeners) so macOS trackpad inertia, Lenis, mouse wheel, touch swipe, and
+ *   scrollbar drags all drive transitions with zero-frame lag.
  */
 export function ScaleJourneyManager({
   qualitySettings,
   enableTransitions = true,
 }: ScaleJourneyManagerProps) {
   const { camera, gl } = useThree();
+  const [deeperScenesReady, setDeeperScenesReady] = useState(false);
+
   const quantumGroupRef = useRef<THREE.Group>(null);
   const atomicGroupRef = useRef<THREE.Group>(null);
   const molecularGroupRef = useRef<THREE.Group>(null);
@@ -46,6 +54,22 @@ export function ScaleJourneyManager({
   const galacticTransRef = useRef(0);
   const galacticNextRef = useRef(0);
   const cameraZRef = useRef(5);
+  const sectionsRef = useRef<JourneySections | null>(null);
+  const lastScrollYRef = useRef(-1);
+
+  useEffect(() => {
+    const activate = () => setDeeperScenesReady(true);
+    if (typeof window !== 'undefined' && window.scrollY > 20) {
+      const raf = requestAnimationFrame(activate);
+      return () => cancelAnimationFrame(raf);
+    }
+    const timer = setTimeout(activate, 140);
+    window.addEventListener('scroll', activate, { passive: true, once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', activate);
+    };
+  }, []);
 
   useEffect(() => {
     gl.domElement.dataset.qualityTier = String(qualitySettings.tier);
@@ -79,7 +103,6 @@ export function ScaleJourneyManager({
       return;
     }
 
-    let sections: JourneySections | null = null;
     const measure = () => {
       const ids: Record<keyof JourneySections, string> = {
         hero: 'hero',
@@ -98,14 +121,17 @@ export function ScaleJourneyManager({
           height: element.offsetHeight,
         };
       }
-      sections = measured as JourneySections;
+      sectionsRef.current = measured as JourneySections;
     };
 
     const update = () => {
+      if (!sectionsRef.current) measure();
+      const sections = sectionsRef.current;
       if (!sections) {
         syncDataset();
         return;
       }
+      lastScrollYRef.current = window.scrollY;
       const state = getJourneyState(window.scrollY, window.innerHeight, sections);
       quantumMorphRef.current = state.quantumExit;
       atomicTransRef.current = state.atomicEntry;
@@ -143,6 +169,26 @@ export function ScaleJourneyManager({
   }, [enableTransitions, gl, qualitySettings]);
 
   useFrame((_state, delta) => {
+    if (enableTransitions && typeof window !== 'undefined') {
+      const sy = window.scrollY;
+      if (sy !== lastScrollYRef.current && sectionsRef.current) {
+        lastScrollYRef.current = sy;
+        const state = getJourneyState(sy, window.innerHeight, sectionsRef.current);
+        quantumMorphRef.current = state.quantumExit;
+        atomicTransRef.current = state.atomicEntry;
+        atomicNextRef.current = state.molecularEntry;
+        molecularTransRef.current = state.molecularEntry;
+        molecularNextRef.current = state.solarEntry;
+        solarTransRef.current = state.solarEntry;
+        solarNextRef.current = state.galacticEntry;
+        galacticTransRef.current = state.galacticEntry;
+        galacticNextRef.current = state.treeMorph;
+        cameraZRef.current = state.cameraZ;
+        gl.domElement.dataset.treeMorph = galacticNextRef.current.toFixed(2);
+        gl.domElement.dataset.cameraZ = cameraZRef.current.toFixed(1);
+      }
+    }
+
     camera.position.z = THREE.MathUtils.damp(camera.position.z, cameraZRef.current, 8, delta);
     quantumVisible.current = quantumMorphRef.current < 1;
     atomicVisible.current = atomicTransRef.current > 0 && atomicNextRef.current < 1;
@@ -181,42 +227,46 @@ export function ScaleJourneyManager({
           />
         </SceneRuntimeProvider>
       </group>
-      <group ref={atomicGroupRef} name="atomic" visible={false}>
-        <SceneRuntimeProvider visible={atomicVisible} quality={qualitySettings}>
-          <CinematicAtom
-            particleCount={qualitySettings.particleCount.atomic}
-            transitionProgressRef={atomicTransRef}
-            nextTransitionProgressRef={atomicNextRef}
-          />
-        </SceneRuntimeProvider>
-      </group>
-      <group ref={molecularGroupRef} name="molecular" visible={false}>
-        <SceneRuntimeProvider visible={molecularVisible} quality={qualitySettings}>
-          <MolecularNetwork
-            particleCount={qualitySettings.particleCount.molecular}
-            transitionProgressRef={molecularTransRef}
-            nextTransitionProgressRef={molecularNextRef}
-          />
-        </SceneRuntimeProvider>
-      </group>
-      <group ref={solarGroupRef} name="solar" visible={false}>
-        <SceneRuntimeProvider visible={solarVisible} quality={qualitySettings}>
-          <OrbitalHarmony
-            particleCount={qualitySettings.particleCount.solar}
-            transitionProgressRef={solarTransRef}
-            nextTransitionProgressRef={solarNextRef}
-          />
-        </SceneRuntimeProvider>
-      </group>
-      <group ref={galacticGroupRef} name="galactic" visible={false}>
-        <SceneRuntimeProvider visible={galacticVisible} quality={qualitySettings}>
-          <GalacticExpanse
-            particleCount={qualitySettings.particleCount.galactic}
-            transitionProgressRef={galacticTransRef}
-            nextTransitionProgressRef={galacticNextRef}
-          />
-        </SceneRuntimeProvider>
-      </group>
+      {deeperScenesReady && (
+        <>
+          <group ref={atomicGroupRef} name="atomic" visible={false}>
+            <SceneRuntimeProvider visible={atomicVisible} quality={qualitySettings}>
+              <CinematicAtom
+                particleCount={qualitySettings.particleCount.atomic}
+                transitionProgressRef={atomicTransRef}
+                nextTransitionProgressRef={atomicNextRef}
+              />
+            </SceneRuntimeProvider>
+          </group>
+          <group ref={molecularGroupRef} name="molecular" visible={false}>
+            <SceneRuntimeProvider visible={molecularVisible} quality={qualitySettings}>
+              <MolecularNetwork
+                particleCount={qualitySettings.particleCount.molecular}
+                transitionProgressRef={molecularTransRef}
+                nextTransitionProgressRef={molecularNextRef}
+              />
+            </SceneRuntimeProvider>
+          </group>
+          <group ref={solarGroupRef} name="solar" visible={false}>
+            <SceneRuntimeProvider visible={solarVisible} quality={qualitySettings}>
+              <OrbitalHarmony
+                particleCount={qualitySettings.particleCount.solar}
+                transitionProgressRef={solarTransRef}
+                nextTransitionProgressRef={solarNextRef}
+              />
+            </SceneRuntimeProvider>
+          </group>
+          <group ref={galacticGroupRef} name="galactic" visible={false}>
+            <SceneRuntimeProvider visible={galacticVisible} quality={qualitySettings}>
+              <GalacticExpanse
+                particleCount={qualitySettings.particleCount.galactic}
+                transitionProgressRef={galacticTransRef}
+                nextTransitionProgressRef={galacticNextRef}
+              />
+            </SceneRuntimeProvider>
+          </group>
+        </>
+      )}
     </>
   );
 }

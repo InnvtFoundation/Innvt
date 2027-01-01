@@ -6,7 +6,9 @@ import { useReducedMotion } from './useReducedMotion';
 
 export type VisualMode = 'live' | 'static' | 'webgl';
 
-const VISUAL_STORAGE_KEY = 'innvt-visual-mode';
+// Version-namespaced key (v2) so stale 'static' values stored by pre-2027
+// corporate builds never silently disable the restored living WebGL journey.
+const VISUAL_STORAGE_KEY = 'innvt-cosmic-visual-v2';
 const VISUAL_EVENT = 'innvt-visual-mode-change';
 
 interface VisualModeContextValue {

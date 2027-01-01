@@ -93,7 +93,7 @@ export default function Scene() {
           alpha: true,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.0,
+          toneMappingExposure: 1.05,
         }}
         dpr={[1, maxDpr]}
         performance={{ min: 0.5 }}
@@ -101,22 +101,24 @@ export default function Scene() {
         <Suspense fallback={null}>
           <PerformanceMonitor autoAdjust={enableAutoAdjust} />
           <ContextLossGuard onLoss={handleContextLoss} />
-          <ambientLight intensity={0.2} />
+          <ambientLight intensity={0.22} />
           <ScaleJourneyManager
             key={qualitySettings.tier}
             qualitySettings={qualitySettings}
             enableTransitions={true}
           />
           {bloomEnabled && (
-            <EffectComposer multisampling={0} frameBufferType={THREE.HalfFloatType}>
-              <Bloom
-                mipmapBlur
-                luminanceThreshold={1.0}
-                luminanceSmoothing={0.02}
-                intensity={0.25}
-                levels={4}
-              />
-            </EffectComposer>
+            <WebGLErrorBoundary fallback={null}>
+              <EffectComposer multisampling={0} frameBufferType={THREE.HalfFloatType}>
+                <Bloom
+                  mipmapBlur
+                  luminanceThreshold={0.95}
+                  luminanceSmoothing={0.04}
+                  intensity={0.32}
+                  levels={4}
+                />
+              </EffectComposer>
+            </WebGLErrorBoundary>
           )}
         </Suspense>
       </Canvas>
